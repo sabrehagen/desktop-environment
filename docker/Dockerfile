@@ -257,7 +257,6 @@ RUN sudo nala update && \
   python3-libtmux \
   python3-pip \
   python3-xlib \
-  qjackctl \
   ranger \
   redshift \
   ripgrep \
