@@ -906,7 +906,8 @@ RUN sudo npm install --global \
 
 # Install zvm and zig
 RUN curl -fsSL https://raw.githubusercontent.com/tristanisham/zvm/master/install.sh | bash -s - -- --no-env && \
-  yes | $HOME/.zvm/self/zvm use 0.15.2
+  LATEST=$(curl -fsSL https://ziglang.org/download/index.json | jq -r '[keys_unsorted[] | select(. != "master")] | first') && \
+  yes | $HOME/.zvm/self/zvm use ${LATEST}
 
 # Install vs code wal theme
 RUN git clone --depth 100 https://github.com/sabrehagen/vscode-wal $DESKTOP_ENVIRONMENT_SOURCE_VSCODE_WAL && \
