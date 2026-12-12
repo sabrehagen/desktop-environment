@@ -755,9 +755,6 @@ RUN sudo nala update && \
 # RUN curl -fsSL get.screenpi.pe/cli | sh && \
 #   rm -f $HOME/.zshrc
 
-# Install shell chatgpt
-RUN uv tool install shell-gpt
-
 # Install shfmt
 RUN LATEST=$(curl -s https://api.github.com/repos/mvdan/sh/releases/latest | jq -r '.tag_name') && \
   sudo aria2c -d /usr/local/bin -o shfmt https://github.com/mvdan/sh/releases/download/${LATEST}/shfmt_${LATEST}_linux_amd64 && \
