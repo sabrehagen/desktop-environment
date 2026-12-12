@@ -6,6 +6,9 @@ eval "$($REPO_ROOT/docker/scripts/environment.sh)"
 # Get host user password to apply to container user
 export DESKTOP_ENVIRONMENT_HOST_USER_PASSWORD=${DESKTOP_ENVIRONMENT_HOST_USER_PASSWORD-$(sudo cat /etc/shadow | grep $DESKTOP_ENVIRONMENT_USER | cut -d: -f2)}
 
+# Get host nvidia driver version to apply to container
+export NVIDIA_DRIVER_VERSION=${NVIDIA_DRIVER_VERSION-$(cat /sys/module/nvidia/version 2>/dev/null)}
+
 # Capture build start time
 BUILD_START_TIME=$(date +%s)
 
@@ -52,6 +55,7 @@ docker build \
   --build-arg DESKTOP_ENVIRONMENT_SOURCE_WHATFILES=$DESKTOP_ENVIRONMENT_SOURCE_WHATFILES \
   --build-arg DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP=$DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP \
   --build-arg DESKTOP_ENVIRONMENT_USER=$DESKTOP_ENVIRONMENT_USER \
+  --build-arg NVIDIA_DRIVER_VERSION=$NVIDIA_DRIVER_VERSION \
   --file $REPO_ROOT/docker/Dockerfile \
   --secret id=user_password,env=DESKTOP_ENVIRONMENT_HOST_USER_PASSWORD \
   --tag $DESKTOP_ENVIRONMENT_REGISTRY/$DESKTOP_ENVIRONMENT_CONTAINER_IMAGE:$DESKTOP_ENVIRONMENT_CONTAINER_TAG \

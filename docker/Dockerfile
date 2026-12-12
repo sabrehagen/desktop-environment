@@ -655,10 +655,12 @@ RUN curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg | sudo
 RUN git clone --depth 100 https://github.com/cloud-computer/noVNC.git $DESKTOP_ENVIRONMENT_SOURCE_NOVNC && \
   git clone --depth 100 https://github.com/novnc/websockify $DESKTOP_ENVIRONMENT_SOURCE_NOVNC/utils/websockify
 
+ARG NVIDIA_DRIVER_VERSION
 # Install nvidia driver
 RUN sudo nala update && \
   sudo nala install nvidia-prime && \
-  aria2c -o nvidia.run https://download.nvidia.com/XFree86/Linux-x86_64/595.58.03/NVIDIA-Linux-x86_64-595.58.03.run && \
+  VERSION=${NVIDIA_DRIVER_VERSION:-$(curl -fsSL https://download.nvidia.com/XFree86/Linux-x86_64/latest.txt | awk '{print $1}')} && \
+  aria2c -o nvidia.run https://download.nvidia.com/XFree86/Linux-x86_64/${VERSION}/NVIDIA-Linux-x86_64-${VERSION}.run && \
   chmod +x nvidia.run && \
   sudo ./nvidia.run --no-kernel-modules --silent && \
   rm nvidia.run
