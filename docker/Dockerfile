@@ -540,8 +540,8 @@ RUN sudo nala update && \
   rm handy.deb
 
 # Install hermes-agent
-RUN git clone --depth 100 https://github.com/nousresearch/hermes-agent $DESKTOP_ENVIRONMENT_SOURCE_HERMES_AGENT && \
-  PATH=$HOME/.local/bin:$PATH HERMES_INSTALL_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HERMES_AGENT $DESKTOP_ENVIRONMENT_SOURCE_HERMES_AGENT/scripts/install.sh --skip-setup
+RUN curl -fsSL https://raw.githubusercontent.com/nousresearch/hermes-agent/main/scripts/install.sh | \
+  PATH=$HOME/.local/bin:$PATH HERMES_INSTALL_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HERMES_AGENT bash -s -- --skip-setup
 
 # Install hints
 RUN sudo nala update && \
