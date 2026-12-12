@@ -772,7 +772,10 @@ RUN sudo nala update && \
   pnpm install && \
   T3CODE_DESKTOP_TARGET=deb npx vp run dist:desktop:artifact && \
   sudo nala install ./release/*.deb && \
-  sudo sed -i 's/ %U/ --no-sandbox %U/' /usr/share/applications/t3code.desktop
+  T3CODE_DIR=$(dirname "$(readlink -f /usr/bin/t3code)") && \
+  sudo mv "$T3CODE_DIR" /usr/lib/t3code && \
+  sudo ln -sf /usr/lib/t3code/t3code /usr/bin/t3code && \
+  sudo sed -i "s|$T3CODE_DIR|/usr/lib/t3code|g; s/ %U/ --no-sandbox %U/" /usr/share/applications/t3code.desktop
 
 # Install t3code-wal
 RUN sudo aria2c -d /usr/local/bin -o t3code-wal https://raw.githubusercontent.com/sabrehagen/t3code-wal/main/t3code-wal && \
