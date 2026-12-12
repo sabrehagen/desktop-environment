@@ -762,10 +762,13 @@ RUN curl -fsSL https://packagecloud.io/ookla/speedtest-cli/gpgkey | sudo gpg --d
   sudo nala install speedtest
 
 # Install t3code
-RUN git clone --depth 100 https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
+RUN sudo nala update && \
+  sudo nala install imagemagick && \
+  npm install --global pnpm && \
+  git clone --depth 100 https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
-  npx pnpm install && \
-  T3CODE_DESKTOP_TARGET=deb npx vp run dist:desktop:artifact && \
+  pnpm install && \
+  PATH=$HOME/.cargo/bin:$PATH T3CODE_DESKTOP_TARGET=deb npx vp run dist:desktop:artifact && \
   sudo nala install ./release/*.deb && \
   sudo sed -i 's/ %U/ --no-sandbox %U/' /usr/share/applications/t3code.desktop
 
