@@ -641,8 +641,8 @@ RUN aria2c -o DejaVuSansMono.zip https://github.com/ryanoasis/nerd-fonts/release
   sudo nala install fonts-noto-core
 
 # Install ngrok
-RUN curl -fsSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null && \
-  echo 'deb https://ngrok-agent.s3.amazonaws.com buster main' | sudo tee /etc/apt/sources.list.d/ngrok.list && \
+RUN curl -fsSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc | sudo tee /etc/apt/keyrings/ngrok.asc >/dev/null && \
+  echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/ngrok.asc] https://ngrok-agent.s3.amazonaws.com bookworm main' | sudo tee /etc/apt/sources.list.d/ngrok.list >/dev/null && \
   sudo nala update && \
   sudo nala install ngrok
 
