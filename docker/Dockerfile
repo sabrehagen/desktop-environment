@@ -339,7 +339,7 @@ RUN cargo install --git https://github.com/S0raWasTaken/bad_apple asciic && \
 RUN uv tool install autorandr
 
 # Install btm
-RUN LATEST=$(curl -s https://api.github.com/repos/ClementTsang/bottom/releases/latest | jq -r '.tag_name') && \
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/ClementTsang/bottom/releases/latest | xargs basename) && \
   aria2c -o btm.deb https://github.com/ClementTsang/bottom/releases/download/${LATEST}/bottom_${LATEST}-1_amd64.deb && \
   sudo dpkg -i btm.deb && \
   rm btm.deb
@@ -388,8 +388,8 @@ RUN aria2c --header='User-Agent: Mozilla/5.0' --header='Referer: https://discord
   rm discord.deb
 
 # Install dive
-RUN LATEST=$(curl -s https://api.github.com/repos/wagoodman/dive/releases/latest | jq -r '.tag_name | ltrimstr("v")') && \
-  aria2c -o dive.deb https://github.com/wagoodman/dive/releases/download/v${LATEST}/dive_${LATEST}_linux_amd64.deb && \
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/wagoodman/dive/releases/latest | xargs basename) && \
+  aria2c -o dive.deb https://github.com/wagoodman/dive/releases/download/${LATEST}/dive_${LATEST#v}_linux_amd64.deb && \
   sudo dpkg -i dive.deb && \
   rm dive.deb
 
@@ -417,7 +417,7 @@ RUN sudo nala update && \
   sudo install dncli /usr/local/bin/drag
 
 # Install dra
-RUN LATEST=$(curl -s https://api.github.com/repos/devmatteini/dra/releases/latest | jq -r '.tag_name') && \
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/devmatteini/dra/releases/latest | xargs basename) && \
   aria2c -o dra.deb https://github.com/devmatteini/dra/releases/download/${LATEST}/dra_${LATEST}-1_amd64.deb && \
   sudo dpkg -i dra.deb && \
   rm dra.deb
@@ -431,8 +431,8 @@ RUN sudo nala update && \
   sudo make DUNSTIFY=0 WAYLAND=0 install
 
 # Install elecwhat
-RUN LATEST=$(curl -s https://api.github.com/repos/piec/elecwhat/releases/latest | jq -r '.tag_name | ltrimstr("v")') && \
-  aria2c -o elecwhat.deb https://github.com/piec/elecwhat/releases/download/v${LATEST}/elecwhat_${LATEST}_amd64.deb && \
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/piec/elecwhat/releases/latest | xargs basename) && \
+  aria2c -o elecwhat.deb https://github.com/piec/elecwhat/releases/download/${LATEST}/elecwhat_${LATEST#v}_amd64.deb && \
   sudo dpkg -i elecwhat.deb && \
   rm elecwhat.deb
 
@@ -447,7 +447,7 @@ RUN git clone --depth 100 https://github.com/fastfetch-cli/fastfetch $DESKTOP_EN
   sudo install $DESKTOP_ENVIRONMENT_SOURCE_FASTFETCH/build/fastfetch /usr/local/bin
 
 # Install fd
-RUN LATEST=$(curl -s https://api.github.com/repos/sharkdp/fd/releases/latest | jq -r '.tag_name') && \
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/sharkdp/fd/releases/latest | xargs basename) && \
   curl -fsSL https://github.com/sharkdp/fd/releases/download/${LATEST}/fd-${LATEST}-x86_64-unknown-linux-gnu.tar.gz | \
   sudo tar -xz --strip-components=1 -C /usr/local/bin fd-${LATEST}-x86_64-unknown-linux-gnu/fd
 
@@ -459,8 +459,8 @@ RUN aria2c -o fontawesome.zip https://github.com/FortAwesome/Font-Awesome/releas
   sudo aria2c --dir /usr/share/fonts/opentype/font-awesome-5 -o solid-thin-25.otf https://github.com/sabrehagen/fontawesome-thin/releases/download/v1/FA5-Solid-Thin-25.otf
 
 # Install fzf
-RUN LATEST=$(curl -s https://api.github.com/repos/junegunn/fzf/releases/latest | jq -r '.tag_name | ltrimstr("v")') && \
-  curl -L https://github.com/junegunn/fzf/releases/download/v${LATEST}/fzf-${LATEST}-linux_amd64.tar.gz | sudo tar -xz -C /usr/local/bin
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/junegunn/fzf/releases/latest | xargs basename) && \
+  curl -fsSL https://github.com/junegunn/fzf/releases/download/${LATEST}/fzf-${LATEST#v}-linux_amd64.tar.gz | sudo tar -xz -C /usr/local/bin
 
 # Install gcsf
 RUN sudo nala update && \
@@ -492,9 +492,9 @@ RUN sudo nala update && \
   sudo git config --system init.defaultBranch master
 
 # Install github actions runner
-RUN LATEST=$(curl -s https://api.github.com/repos/actions/runner/releases/latest | jq -r '.tag_name | ltrimstr("v")') && \
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/actions/runner/releases/latest | xargs basename) && \
   mkdir $DESKTOP_ENVIRONMENT_SOURCE_HOME/github-actions-runner && \
-  aria2c -o actions-runner.tar.gz https://github.com/actions/runner/releases/download/v${LATEST}/actions-runner-linux-x64-${LATEST}.tar.gz && \
+  aria2c -o actions-runner.tar.gz https://github.com/actions/runner/releases/download/${LATEST}/actions-runner-linux-x64-${LATEST#v}.tar.gz && \
   tar -C $DESKTOP_ENVIRONMENT_SOURCE_HOME/github-actions-runner -xzf actions-runner.tar.gz && \
   rm actions-runner.tar.gz
 
@@ -534,8 +534,8 @@ RUN sudo nala update && \
 # Install handy
 RUN sudo nala update && \
   sudo nala install libgtk-layer-shell0 libopenblas0 libwebkit2gtk-4.1-0 && \
-  LATEST=$(curl -s https://api.github.com/repos/cjpais/Handy/releases/latest | jq -r '.tag_name | ltrimstr("v")') && \
-  aria2c -o handy.deb https://github.com/cjpais/Handy/releases/download/v${LATEST}/Handy_${LATEST}_amd64.deb && \
+  LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/cjpais/Handy/releases/latest | xargs basename) && \
+  aria2c -o handy.deb https://github.com/cjpais/Handy/releases/download/${LATEST}/Handy_${LATEST#v}_amd64.deb && \
   sudo dpkg -i handy.deb && \
   rm handy.deb
 
@@ -672,7 +672,8 @@ RUN cargo install nviwatch
 
 # Install nvm
 RUN mkdir $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm && \
-  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/$(curl -s https://api.github.com/repos/nvm-sh/nvm/releases/latest | jq -r '.tag_name')/install.sh | \
+  LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/nvm-sh/nvm/releases/latest | xargs basename) && \
+  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/${LATEST}/install.sh | \
   NVM_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm PROFILE=/dev/null bash && \
   bash -c '. $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/nvm.sh && nvm install --lts && nvm alias default lts/*' && \
   ln -s $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/versions/node/$(ls $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/versions/node) $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/current
@@ -753,7 +754,7 @@ RUN sudo nala update && \
   sudo cmake --install $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH/build
 
 # Install shfmt
-RUN LATEST=$(curl -s https://api.github.com/repos/mvdan/sh/releases/latest | jq -r '.tag_name') && \
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/mvdan/sh/releases/latest | xargs basename) && \
   sudo aria2c -d /usr/local/bin -o shfmt https://github.com/mvdan/sh/releases/download/${LATEST}/shfmt_${LATEST}_linux_amd64 && \
   sudo chmod +x /usr/local/bin/shfmt
 
