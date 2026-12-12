@@ -664,13 +664,11 @@ RUN sudo nala update && \
 RUN cargo install nviwatch
 
 # Install nvm
-RUN mkdir $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm && \
-  LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/nvm-sh/nvm/releases/latest | xargs basename) && \
-  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/${LATEST}/install.sh | \
-  NVM_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm PROFILE=/dev/null bash && \
-  bash -c '. $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/nvm.sh && nvm install --lts && nvm alias default lts/*' && \
-  ln -s $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/versions/node/$(ls $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/versions/node) $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/current
-ENV PATH=$DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/current/bin:$PATH
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/nvm-sh/nvm/releases/latest | xargs basename) && \
+  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/${LATEST}/install.sh | PROFILE=/dev/null bash && \
+  bash -c '. $HOME/.nvm/nvm.sh && nvm install --lts' && \
+  ln -s $HOME/.nvm/versions/node/* $HOME/.nvm/current
+ENV PATH=$HOME/.nvm/current/bin:$PATH
 
 # Install obs-studio
 RUN sudo nala update && \
