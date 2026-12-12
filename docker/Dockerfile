@@ -655,19 +655,6 @@ RUN curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg | sudo
   sudo nala update && \
   sudo nala install tailscale
 
-# Install nicotine+
-RUN sudo nala update && \
-  sudo nala install devscripts equivs python3-build && \
-  git clone --depth 100 https://github.com/sabrehagen/nicotine-plus $DESKTOP_ENVIRONMENT_SOURCE_NICOTINE_PLUS/src && \
-  cd $DESKTOP_ENVIRONMENT_SOURCE_NICOTINE_PLUS/src && \
-  sudo mk-build-deps --install --remove --tool 'nala install --no-install-recommends' debian/control && \
-  python3 -m build --sdist && \
-  mk-origtargz dist/nicotine*.tar.gz && \
-  DEB_BUILD_OPTIONS=nocheck debuild -sa -us -uc && \
-  sudo dpkg -i ../nicotine*.deb && \
-  sudo nala purge devscripts equivs && \
-  sudo nala autoremove
-
 # Install nodejs
 RUN LATEST=$(curl -s https://nodejs.org/dist/index.json | jq -r '[.[] | select(.lts != false)] | first | .version') && \
   curl -fsSL https://nodejs.org/dist/${LATEST}/node-${LATEST}-linux-x64.tar.xz | \
