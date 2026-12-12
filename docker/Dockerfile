@@ -765,11 +765,6 @@ RUN aria2c -o slack.deb https://downloads.slack-edge.com/desktop-releases/linux/
   sudo dpkg -i slack.deb && \
   rm slack.deb
 
-# Install slack-tui
-RUN git clone --depth 100 https://github.com/jonnonz1/slack-tui $DESKTOP_ENVIRONMENT_SOURCE_SLACK_TUI && \
-  cd $DESKTOP_ENVIRONMENT_SOURCE_SLACK_TUI && \
-  sudo go build -o /usr/local/bin/slack-tui .
-
 # Install speedtest
 RUN curl -fsSL https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-linux-x86_64.tgz | sudo tar -C /usr/local/bin -xzf - speedtest
 
