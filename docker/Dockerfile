@@ -612,7 +612,8 @@ RUN sudo nala update && \
   sudo nala install libkf5wallet-bin pinentry-qt
 
 # Install musikcube
-RUN aria2c -o musikcube.deb https://github.com/clangen/musikcube/releases/download/3.0.5/musikcube_3.0.5_linux_x86_64.deb && \
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/clangen/musikcube/releases/latest | xargs basename) && \
+  aria2c -o musikcube.deb https://github.com/clangen/musikcube/releases/download/${LATEST}/musikcube_${LATEST}_linux_x86_64.deb && \
   sudo dpkg -i musikcube.deb && \
   rm musikcube.deb
 
