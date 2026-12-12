@@ -686,7 +686,7 @@ RUN sudo nala update && \
   sudo nala install obs-studio python3-websockets v4l-utils
 
 # Install omp
-curl -fsSL https://omp.sh/install | sh
+RUN curl -fsSL https://omp.sh/install | sh
 
 # Install op
 RUN curl -fsSL https://downloads.1password.com/linux/keys/1password.asc | sudo gpg --dearmor --output /usr/share/keyrings/1password-archive-keyring.gpg && \
