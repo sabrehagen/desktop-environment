@@ -542,7 +542,8 @@ RUN sudo nala update && \
 
 # Install hermes-agent
 RUN curl -fsSL https://raw.githubusercontent.com/nousresearch/hermes-agent/main/scripts/install.sh | \
-  PATH=$HOME/.local/bin:$PATH HERMES_INSTALL_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HERMES_AGENT bash -s -- --skip-setup
+  PATH=$HOME/.local/bin:$PATH HERMES_INSTALL_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HERMES_AGENT bash -s -- --skip-setup && \
+  rm -f $HOME/.zshrc $HOME/.zprofile
 
 # Install hints
 RUN sudo nala update && \
