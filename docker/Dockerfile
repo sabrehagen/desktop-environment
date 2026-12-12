@@ -763,7 +763,10 @@ RUN curl -fsSL https://packagecloud.io/slacktechnologies/slack/gpgkey | sudo gpg
   sudo nala install slack-desktop
 
 # Install speedtest
-RUN curl -fsSL https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-linux-x86_64.tgz | sudo tar -C /usr/local/bin -xzf - speedtest
+RUN curl -fsSL https://packagecloud.io/ookla/speedtest-cli/gpgkey | sudo gpg --dearmor --output /etc/apt/keyrings/ookla-speedtest.gpg && \
+  echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/ookla-speedtest.gpg] https://packagecloud.io/ookla/speedtest-cli/ubuntu jammy main' | sudo tee /etc/apt/sources.list.d/ookla-speedtest.list >/dev/null && \
+  sudo nala update && \
+  sudo nala install speedtest
 
 # Install t3code
 RUN git clone --depth 100 https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
