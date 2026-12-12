@@ -651,11 +651,6 @@ RUN curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg | sudo
   sudo nala update && \
   sudo nala install tailscale
 
-# Install nodejs
-RUN LATEST=$(curl -s https://nodejs.org/dist/index.json | jq -r '[.[] | select(.lts != false)] | first | .version') && \
-  curl -fsSL https://nodejs.org/dist/${LATEST}/node-${LATEST}-linux-x64.tar.xz | \
-  sudo tar -C /usr/local -Jx --strip-components=1
-
 # Install novnc
 RUN git clone --depth 100 https://github.com/cloud-computer/noVNC.git $DESKTOP_ENVIRONMENT_SOURCE_NOVNC && \
   git clone --depth 100 https://github.com/novnc/websockify $DESKTOP_ENVIRONMENT_SOURCE_NOVNC/utils/websockify
@@ -675,7 +670,9 @@ RUN cargo install nviwatch
 RUN mkdir $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm && \
   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/$(curl -s https://api.github.com/repos/nvm-sh/nvm/releases/latest | jq -r '.tag_name')/install.sh | \
   NVM_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm PROFILE=/dev/null bash && \
-  bash -c '. $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/nvm.sh && nvm install 20'
+  bash -c '. $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/nvm.sh && nvm install --lts && nvm alias default lts/*' && \
+  ln -s $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/versions/node/$(ls $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/versions/node) $DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/current
+ENV PATH=$DESKTOP_ENVIRONMENT_SOURCE_HOME/nvm/current/bin:$PATH
 
 # Install obs-studio
 RUN sudo nala update && \
@@ -884,10 +881,10 @@ RUN sudo nala update && \
 RUN curl -fsSL https://dl.yarnpkg.com/debian/pubkey.gpg | sudo gpg --dearmor --output /etc/apt/keyrings/yarn.gpg && \
   echo 'deb [signed-by=/etc/apt/keyrings/yarn.gpg] https://dl.yarnpkg.com/debian stable main' | sudo tee /etc/apt/sources.list.d/yarn.list && \
   sudo nala update && \
-  sudo nala install yarn
+  sudo nala install --no-install-recommends yarn
 
 # Install npm global utilities
-RUN sudo npm install --global \
+RUN npm install --global \
   @google/gemini-cli \
   @openai/codex \
   @mariozechner/pi-coding-agent \
