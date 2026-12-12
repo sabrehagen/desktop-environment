@@ -104,7 +104,8 @@ RUN nala update && \
   nala install sudo
 
 # Configure password-less sudo for the sudo group
-RUN echo '%sudo ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers
+RUN echo '%sudo ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/sudo && \
+  chmod 0440 /etc/sudoers.d/sudo
 
 # Create a non-root user for safe operation
 RUN groupadd --system i2c && \
