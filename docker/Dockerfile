@@ -310,8 +310,7 @@ ARG CACHEBUST_APPS
 RUN echo 'Building from apps onwards...'
 
 # Install rust
-RUN sudo nala update && \
-  curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly --no-modify-path --profile minimal && \
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly --no-modify-path --profile minimal && \
   sudo ln -s $HOME/.cargo/bin/cargo /usr/local/bin && \
   sudo ln -s $HOME/.cargo/bin/rustup /usr/local/bin
 
@@ -319,7 +318,8 @@ RUN sudo nala update && \
 RUN curl -fsSL https://astral.sh/uv/install.sh | sudo env UV_UNMANAGED_INSTALL=/usr/local/bin sh
 
 # Install alacritty
-RUN sudo nala install libfreetype6-dev libfontconfig1-dev libxcb-xfixes0-dev libxkbcommon-dev python3 && \
+RUN sudo nala update && \
+  sudo nala install libfreetype6-dev libfontconfig1-dev libxcb-xfixes0-dev libxkbcommon-dev python3 && \
   git clone --depth 100 --branch graphics https://github.com/ayosec/alacritty $DESKTOP_ENVIRONMENT_SOURCE_HOME/alacritty && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_HOME/alacritty && \
   cargo build --release --no-default-features --features=x11 && \
@@ -642,6 +642,7 @@ RUN aria2c -o DejaVuSansMono.zip https://github.com/ryanoasis/nerd-fonts/release
   unzip -p DejaVuSansMono.zip DejaVuSansMNerdFont-Oblique.ttf | sudo tee /usr/share/fonts/truetype/dejavu/DejaVuSansMNerdFont-Oblique.ttf >/dev/null && \
   unzip -p DejaVuSansMono.zip DejaVuSansMNerdFont-BoldOblique.ttf | sudo tee /usr/share/fonts/truetype/dejavu/DejaVuSansMNerdFont-BoldOblique.ttf >/dev/null && \
   rm DejaVuSansMono.zip && \
+  sudo nala update && \
   sudo nala install fonts-noto-core
 
 # Install ngrok
@@ -721,7 +722,8 @@ RUN sudo nala update && \
   sudo install build/src/picom /usr/local/bin
 
 # Install pipewire
-RUN sudo nala install pipewire pipewire-alsa pipewire-jack pipewire-pulse && \
+RUN sudo nala update && \
+  sudo nala install pipewire pipewire-alsa pipewire-jack pipewire-pulse && \
   echo /usr/lib/x86_64-linux-gnu/pipewire-0.3/jack | sudo tee /etc/ld.so.conf.d/pipewire-jack.conf >/dev/null && \
   sudo ldconfig
 
