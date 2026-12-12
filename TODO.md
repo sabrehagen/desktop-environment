@@ -22,6 +22,10 @@
 ### Computer Use
 - [ ] https://github.com/huseyinstif/oculos
 
+### Control Plane
+- [ ] https://github.com/dizys/t3code-docker
+- [ ] https://github.com/stablyai/orca
+
 ### Product Management
 - [ ] https://github.com/crshdn/mission-control
 
