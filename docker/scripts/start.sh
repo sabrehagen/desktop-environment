@@ -9,12 +9,16 @@ docker network create $DESKTOP_ENVIRONMENT_DOCKER_NETWORK 2>/dev/null
 # Enable gpu passthrough if the nvidia container runtime is available
 DOCKER_GPUS=$(docker info --format {{.Runtimes}} 2>/dev/null | grep -q nvidia && echo --gpus all)
 
+# Enable video device alias passthrough if aliases are available
+DOCKER_V4L=$(test -d /dev/v4l && echo --volume /dev/v4l:/dev/v4l:ro)
+
 # Enable video device passthrough if video devices are available
 DOCKER_VIDEO=$(ls /dev/video* 2>/dev/null | xargs -I@ echo --device @ | tr '\n' ' ')
 
 # Start the desktop environment container
 docker run \
   $DOCKER_GPUS \
+  $DOCKER_V4L \
   $DOCKER_VIDEO \
   --add-host host.docker.internal:host-gateway \
   --cap-add IPC_LOCK \
@@ -131,6 +135,7 @@ docker run \
   --volume DESKTOP_ENVIRONMENT_STATE_KEYRING:$DESKTOP_ENVIRONMENT_STATE_KEYRING \
   --volume DESKTOP_ENVIRONMENT_STATE_MPD:$DESKTOP_ENVIRONMENT_STATE_MPD \
   --volume DESKTOP_ENVIRONMENT_STATE_MUSIKCUBE:$DESKTOP_ENVIRONMENT_STATE_MUSIKCUBE \
+  --volume DESKTOP_ENVIRONMENT_STATE_OBS_STUDIO:$DESKTOP_ENVIRONMENT_STATE_OBS_STUDIO \
   --volume DESKTOP_ENVIRONMENT_STATE_OLLAMA:$DESKTOP_ENVIRONMENT_STATE_OLLAMA \
   --volume DESKTOP_ENVIRONMENT_STATE_SCREENPIPE:$DESKTOP_ENVIRONMENT_STATE_SCREENPIPE \
   --volume DESKTOP_ENVIRONMENT_STATE_SIGNAL:$DESKTOP_ENVIRONMENT_STATE_SIGNAL \
