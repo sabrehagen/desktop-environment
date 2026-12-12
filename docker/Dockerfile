@@ -305,6 +305,7 @@ RUN echo 'Building from apps onwards...'
 # Install rust
 RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly --no-modify-path --profile minimal && \
   sudo ln -s $HOME/.cargo/bin/cargo /usr/local/bin && \
+  sudo ln -s $HOME/.cargo/bin/rustc /usr/local/bin && \
   sudo ln -s $HOME/.cargo/bin/rustup /usr/local/bin
 
 # Install uv
@@ -768,7 +769,7 @@ RUN sudo nala update && \
   git clone --depth 100 https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
   pnpm install && \
-  PATH=$HOME/.cargo/bin:$PATH T3CODE_DESKTOP_TARGET=deb npx vp run dist:desktop:artifact && \
+  T3CODE_DESKTOP_TARGET=deb npx vp run dist:desktop:artifact && \
   sudo nala install ./release/*.deb && \
   sudo sed -i 's/ %U/ --no-sandbox %U/' /usr/share/applications/t3code.desktop
 
