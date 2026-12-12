@@ -359,7 +359,7 @@ RUN sudo nala update && \
   sudo make install
 
 # Install bun
-RUN curl -fsSL https://bun.sh/install | sudo env BUN_INSTALL=/usr/local bash
+RUN curl -fsSL https://bun.sh/install | bash
 
 # Install cbonsai
 RUN sudo nala update && \
