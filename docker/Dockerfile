@@ -341,7 +341,7 @@ RUN uv tool install autorandr
 # Install btm
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/ClementTsang/bottom/releases/latest | xargs basename) && \
   aria2c -o btm.deb https://github.com/ClementTsang/bottom/releases/download/${LATEST}/bottom_${LATEST}-1_amd64.deb && \
-  sudo dpkg -i btm.deb && \
+  sudo nala install ./btm.deb && \
   rm btm.deb
 
 # Install btop
@@ -370,7 +370,7 @@ RUN curl -fsSL https://raw.githubusercontent.com/raine/claude-history/main/scrip
 
 # Install cloudflare
 RUN aria2c -o cloudflare.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb && \
-  sudo dpkg -i cloudflare.deb && \
+  sudo nala install ./cloudflare.deb && \
   rm cloudflare.deb
 
 # Install cursor
@@ -384,13 +384,13 @@ RUN git clone --depth 100 https://github.com/sabrehagen/wal-chrome-extension $DE
 
 # Install discord
 RUN aria2c --header='User-Agent: Mozilla/5.0' --header='Referer: https://discord.com/' -o discord.deb 'https://discord.com/api/download?platform=linux&format=deb' && \
-  sudo dpkg -i discord.deb && \
+  sudo nala install ./discord.deb && \
   rm discord.deb
 
 # Install dive
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/wagoodman/dive/releases/latest | xargs basename) && \
   aria2c -o dive.deb https://github.com/wagoodman/dive/releases/download/${LATEST}/dive_${LATEST#v}_linux_amd64.deb && \
-  sudo dpkg -i dive.deb && \
+  sudo nala install ./dive.deb && \
   rm dive.deb
 
 # Install docker
@@ -419,7 +419,7 @@ RUN sudo nala update && \
 # Install dra
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/devmatteini/dra/releases/latest | xargs basename) && \
   aria2c -o dra.deb https://github.com/devmatteini/dra/releases/download/${LATEST}/dra_${LATEST}-1_amd64.deb && \
-  sudo dpkg -i dra.deb && \
+  sudo nala install ./dra.deb && \
   rm dra.deb
 
 # Install dunst
@@ -433,7 +433,7 @@ RUN sudo nala update && \
 # Install elecwhat
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/piec/elecwhat/releases/latest | xargs basename) && \
   aria2c -o elecwhat.deb https://github.com/piec/elecwhat/releases/download/${LATEST}/elecwhat_${LATEST#v}_amd64.deb && \
-  sudo dpkg -i elecwhat.deb && \
+  sudo nala install ./elecwhat.deb && \
   rm elecwhat.deb
 
 # Install eza
@@ -536,7 +536,7 @@ RUN sudo nala update && \
   sudo nala install libgtk-layer-shell0 libopenblas0 libwebkit2gtk-4.1-0 && \
   LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/cjpais/Handy/releases/latest | xargs basename) && \
   aria2c -o handy.deb https://github.com/cjpais/Handy/releases/download/${LATEST}/Handy_${LATEST#v}_amd64.deb && \
-  sudo dpkg -i handy.deb && \
+  sudo nala install ./handy.deb && \
   rm handy.deb
 
 # Install hermes-agent
@@ -615,7 +615,7 @@ RUN sudo nala update && \
 # Install musikcube
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/clangen/musikcube/releases/latest | xargs basename) && \
   aria2c -o musikcube.deb https://github.com/clangen/musikcube/releases/download/${LATEST}/musikcube_${LATEST}_linux_x86_64.deb && \
-  sudo dpkg -i musikcube.deb && \
+  sudo nala install ./musikcube.deb && \
   rm musikcube.deb
 
 # Install ncmpcpp
@@ -775,7 +775,7 @@ RUN git clone --depth 100 https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONM
   cd $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
   npx pnpm install && \
   T3CODE_DESKTOP_TARGET=deb npx vp run dist:desktop:artifact && \
-  sudo dpkg --install release/*.deb && \
+  sudo nala install ./release/*.deb && \
   sudo sed -i 's/ %U/ --no-sandbox %U/' /usr/share/applications/t3code.desktop
 
 # Install t3code-wal
@@ -791,7 +791,7 @@ RUN aria2c -o telegram.tar.xz https://telegram.org/dl/desktop/linux && \
 # Install thorium
 RUN URL=$(curl -fsSL https://api.github.com/repos/Alex313031/thorium/releases?per_page=20 | jq -r '[.[] | .assets[] | select(.name | endswith("_AVX2.deb"))] | first | .browser_download_url') && \
   aria2c -o thorium.deb $URL && \
-  sudo dpkg -i thorium.deb && \
+  sudo nala install ./thorium.deb && \
   rm thorium.deb
 
 # Install timeago
