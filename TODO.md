@@ -42,6 +42,9 @@
 - [ ] https://github.com/QuantiusBenignus/BlahST
 - [ ] https://github.com/cjpais/handy
 
+### Writing
+- [ ] https://github.com/raine/draftmux
+
 ## CI
 - [ ] https://github.com/rshelekhov/lazymake
 - [ ] https://github.com/gitsocial-org/gitsocial
