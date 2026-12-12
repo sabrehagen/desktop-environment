@@ -393,13 +393,6 @@ RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/w
   sudo nala install ./dive.deb && \
   rm dive.deb
 
-# Install docker
-RUN CODENAME=$(. /etc/os-release && echo $VERSION_CODENAME) && \
-  curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo tee /etc/apt/keyrings/docker.asc >/dev/null && \
-  echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null && \
-  sudo nala update && \
-  sudo nala install docker-buildx-plugin docker-ce-cli docker-compose-plugin
-
 # Install dmenu
 RUN sudo nala update && \
   sudo nala install libfontconfig1-dev libfreetype-dev libx11-dev libxft-dev libxinerama-dev && \
@@ -415,6 +408,13 @@ RUN sudo nala update && \
   qmake && \
   make -j$(nproc) && \
   sudo install dncli /usr/local/bin/drag
+
+# Install docker
+RUN CODENAME=$(. /etc/os-release && echo $VERSION_CODENAME) && \
+  curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo tee /etc/apt/keyrings/docker.asc >/dev/null && \
+  echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null && \
+  sudo nala update && \
+  sudo nala install docker-buildx-plugin docker-ce-cli docker-compose-plugin
 
 # Install dra
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/devmatteini/dra/releases/latest | xargs basename) && \
@@ -563,6 +563,18 @@ RUN sudo nala update && \
   make -j$(nproc) && \
   sudo make install
 
+# Install i3 extras
+RUN sudo nala update && \
+  sudo nala install python3-dev python3-i3ipc && \
+  uv tool install i3-resurrect==1.4.2 && \
+  uv tool install i3altlayout==1.1.1 && \
+  uv tool install git+https://github.com/sabrehagen/i3-workspace-names-daemon
+
+# Install i3-focus-last
+RUN git clone --depth 100 https://github.com/s-urbaniak/i3-focus-last $HOME/.config/i3/i3-focus-last && \
+  cd $HOME/.config/i3/i3-focus-last && \
+  go install
+
 # Install i3blocks
 RUN git clone --depth 100 https://github.com/vivien/i3blocks $DESKTOP_ENVIRONMENT_SOURCE_I3BLOCKS && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_I3BLOCKS && \
@@ -579,18 +591,6 @@ RUN sudo nala update && \
   ./build.sh && \
   cd build && \
   sudo make install
-
-# Install i3-focus-last
-RUN git clone --depth 100 https://github.com/s-urbaniak/i3-focus-last $HOME/.config/i3/i3-focus-last && \
-  cd $HOME/.config/i3/i3-focus-last && \
-  go install
-
-# Install i3 extras
-RUN sudo nala update && \
-  sudo nala install python3-dev python3-i3ipc && \
-  uv tool install i3-resurrect==1.4.2 && \
-  uv tool install i3altlayout==1.1.1 && \
-  uv tool install git+https://github.com/sabrehagen/i3-workspace-names-daemon
 
 # Install jobber
 RUN git clone --depth 100 https://github.com/sabrehagen/jobber $DESKTOP_ENVIRONMENT_SOURCE_JOBBER && \
@@ -645,13 +645,6 @@ RUN curl -fsSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc | sudo tee /etc/ap
   echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/ngrok.asc] https://ngrok-agent.s3.amazonaws.com bookworm main' | sudo tee /etc/apt/sources.list.d/ngrok.list >/dev/null && \
   sudo nala update && \
   sudo nala install ngrok
-
-# Install tailscale
-RUN CODENAME=$(. /etc/os-release && echo $VERSION_CODENAME) && \
-  curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/${CODENAME}.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null && \
-  curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/${CODENAME}.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list && \
-  sudo nala update && \
-  sudo nala install tailscale
 
 # Install novnc
 RUN git clone --depth 100 https://github.com/cloud-computer/noVNC.git $DESKTOP_ENVIRONMENT_SOURCE_NOVNC && \
@@ -736,6 +729,14 @@ RUN sudo nala update && \
   cmake --build build --parallel $(nproc) && \
   sudo cmake --install build
 
+# Install qpwgraph
+RUN sudo nala update && \
+  sudo nala install libasound2-dev libpipewire-0.3-dev libqt6svg6-dev libspa-0.2-dev qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-wayland && \
+  git clone --depth 100 https://github.com/rncbc/qpwgraph $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH && \
+  cmake -S $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH -B $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH/build -DCMAKE_BUILD_TYPE=Release && \
+  cmake --build $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH/build --parallel $(nproc) && \
+  sudo cmake --install $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH/build
+
 # Install qt5ct
 RUN sudo nala update && \
   sudo nala install qtbase5-private-dev && \
@@ -744,14 +745,6 @@ RUN sudo nala update && \
   qmake && \
   make -j$(nproc) && \
   sudo make install
-
-# Install qpwgraph
-RUN sudo nala update && \
-  sudo nala install libasound2-dev libpipewire-0.3-dev libqt6svg6-dev libspa-0.2-dev qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-wayland && \
-  git clone --depth 100 https://github.com/rncbc/qpwgraph $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH && \
-  cmake -S $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH -B $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH/build -DCMAKE_BUILD_TYPE=Release && \
-  cmake --build $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH/build --parallel $(nproc) && \
-  sudo cmake --install $DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH/build
 
 # Install shfmt
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/mvdan/sh/releases/latest | xargs basename) && \
@@ -781,6 +774,13 @@ RUN git clone --depth 100 https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONM
 # Install t3code-wal
 RUN sudo aria2c -d /usr/local/bin -o t3code-wal https://raw.githubusercontent.com/sabrehagen/t3code-wal/main/t3code-wal && \
   sudo chmod +x /usr/local/bin/t3code-wal
+
+# Install tailscale
+RUN CODENAME=$(. /etc/os-release && echo $VERSION_CODENAME) && \
+  curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/${CODENAME}.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null && \
+  curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/${CODENAME}.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list && \
+  sudo nala update && \
+  sudo nala install tailscale
 
 # Install telegram
 RUN aria2c -o telegram.tar.xz https://telegram.org/dl/desktop/linux && \
@@ -825,11 +825,6 @@ RUN sudo aria2c -d /usr/local/bin -o tormix https://raw.githubusercontent.com/ck
 RUN curl -fsSL https://github.com/kxxt/tracexec/releases/latest/download/tracexec-x86_64-unknown-linux-gnu.tar.gz | \
   sudo tar -C /usr/local/bin -xzf - tracexec
 
-# Install walogram
-RUN git clone --depth 100 https://github.com/sabrehagen/walogram $DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM && \
-  cd $DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM && \
-  sudo make install
-
 # Install vcsh
 RUN sudo nala update && \
   sudo nala install automake ronn && \
@@ -845,6 +840,11 @@ RUN sudo nala update && \
   make -j$(nproc) && \
   sudo make install && \
   make clean
+
+# Install walogram
+RUN git clone --depth 100 https://github.com/sabrehagen/walogram $DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM && \
+  cd $DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM && \
+  sudo make install
 
 # Install warnai
 RUN sudo nala update && \
