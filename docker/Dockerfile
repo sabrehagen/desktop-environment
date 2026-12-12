@@ -757,9 +757,10 @@ RUN LATEST=$(curl -s https://api.github.com/repos/mvdan/sh/releases/latest | jq 
   sudo chmod +x /usr/local/bin/shfmt
 
 # Install slack
-RUN aria2c -o slack.deb https://downloads.slack-edge.com/desktop-releases/linux/x64/4.46.101/slack-desktop-4.46.101-amd64.deb && \
-  sudo dpkg -i slack.deb && \
-  rm slack.deb
+RUN curl -fsSL https://packagecloud.io/slacktechnologies/slack/gpgkey | sudo gpg --dearmor --output /etc/apt/keyrings/slack.gpg && \
+  echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/slack.gpg] https://packagecloud.io/slacktechnologies/slack/debian jessie main' | sudo tee /etc/apt/sources.list.d/slack.list >/dev/null && \
+  sudo nala update && \
+  sudo nala install slack-desktop
 
 # Install speedtest
 RUN curl -fsSL https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-linux-x86_64.tgz | sudo tar -C /usr/local/bin -xzf - speedtest
