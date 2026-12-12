@@ -480,7 +480,7 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | s
 
 # Install git
 RUN sudo nala update && \
-  sudo nala install asciidoc docbook-xsl-ns gettext libauthen-sasl-perl libcgi-pm-perl libcurl4-gnutls-dev libdbd-sqlite3-perl libemail-valid-perl liberror-perl libexpat-dev libio-pty-perl libio-socket-ssl-perl libnet-smtp-ssl-perl libpcre2-dev libsecret-1-dev libssl-dev tcl tk xmlto zlib1g-dev && \
+  sudo nala install gettext libauthen-sasl-perl libcgi-pm-perl libcurl4-gnutls-dev libdbd-sqlite3-perl libemail-valid-perl liberror-perl libexpat-dev libio-pty-perl libio-socket-ssl-perl libnet-smtp-ssl-perl libpcre2-dev libsecret-1-dev libssl-dev tcl tk zlib1g-dev && \
   git clone --depth 50 https://github.com/sabrehagen/git $DESKTOP_ENVIRONMENT_SOURCE_GIT && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_GIT && \
   make configure && \
