@@ -427,7 +427,7 @@ RUN sudo nala update && \
   sudo nala install libxss-dev && \
   git clone --depth 100 https://github.com/sabrehagen/dunst $DESKTOP_ENVIRONMENT_SOURCE_DUNST && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_DUNST && \
-  make DUNSTIFY=0 WAYLAND=0 all && \
+  make DUNSTIFY=0 WAYLAND=0 -j$(nproc) all && \
   sudo make DUNSTIFY=0 WAYLAND=0 install
 
 # Install elecwhat
@@ -520,7 +520,7 @@ RUN sudo nala update && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_GSIMPLECAL && \
   ./autogen.sh && \
   ./configure --enable-gtk2 && \
-  make && \
+  make -j$(nproc) && \
   sudo make install
 
 # Install gtk-theme-switch
@@ -528,7 +528,7 @@ RUN sudo nala update && \
   sudo nala install libgtk2.0-dev && \
   git clone --depth 1 https://github.com/sabrehagen/gtk-theme-switch $DESKTOP_ENVIRONMENT_SOURCE_HOME/gtk-theme-switch && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_HOME/gtk-theme-switch && \
-  make && \
+  make -j$(nproc) && \
   sudo install --mode 755 switch2 /usr/local/bin/gtk-theme-switch2
 
 # Install handy
@@ -560,7 +560,7 @@ RUN sudo nala update && \
   sudo meson install -C build && \
   cd AnyEvent-I3 && \
   perl Makefile.PL && \
-  make && \
+  make -j$(nproc) && \
   sudo make install
 
 # Install i3blocks
@@ -568,7 +568,7 @@ RUN git clone --depth 100 https://github.com/vivien/i3blocks $DESKTOP_ENVIRONMEN
   cd $DESKTOP_ENVIRONMENT_SOURCE_I3BLOCKS && \
   ./autogen.sh && \
   ./configure && \
-  make && \
+  make -j$(nproc) && \
   sudo make install
 
 # Install i3lock
@@ -595,7 +595,7 @@ RUN sudo nala update && \
 # Install jobber
 RUN git clone --depth 100 https://github.com/sabrehagen/jobber $DESKTOP_ENVIRONMENT_SOURCE_JOBBER && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_JOBBER && \
-  make && \
+  make -j$(nproc) && \
   sudo make install
 
 # Install jump
@@ -855,7 +855,7 @@ RUN sudo nala update && \
 # Install whatfiles
 RUN git clone --depth 100 https://github.com/spieglt/whatfiles $DESKTOP_ENVIRONMENT_SOURCE_WHATFILES && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_WHATFILES && \
-  make && \
+  make -j$(nproc) && \
   sudo make install
 
 # Install xava
@@ -879,7 +879,7 @@ RUN sudo nala update && \
   sudo nala install libx11-dev libxext-dev libxrender-dev x11proto-xext-dev xorg-dev && \
   git clone --depth 100 https://github.com/sabrehagen/xwinwrap.git $DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP && \
-  make && \
+  make -j$(nproc) && \
   sudo make install
 
 # Install yarn
