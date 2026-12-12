@@ -789,7 +789,7 @@ RUN aria2c -o telegram.tar.xz https://telegram.org/dl/desktop/linux && \
   sudo ln -s $DESKTOP_ENVIRONMENT_SOURCE_HOME/Telegram/Telegram /usr/local/bin/telegram
 
 # Install thorium
-RUN URL=$(curl -s https://api.github.com/repos/Alex313031/thorium/releases?per_page=20 | jq -r '[.[] | .assets[] | select(.name | endswith("_AVX2.deb"))] | first | .browser_download_url') && \
+RUN URL=$(curl -fsSL https://api.github.com/repos/Alex313031/thorium/releases?per_page=20 | jq -r '[.[] | .assets[] | select(.name | endswith("_AVX2.deb"))] | first | .browser_download_url') && \
   aria2c -o thorium.deb $URL && \
   sudo dpkg -i thorium.deb && \
   rm thorium.deb
@@ -859,7 +859,7 @@ RUN git clone --depth 100 https://github.com/spieglt/whatfiles $DESKTOP_ENVIRONM
   sudo make install
 
 # Install xava
-RUN LATEST=$(curl -s https://api.github.com/repos/nikp123/xava/releases | jq -r '[.[] | select(any(.assets[]; .name == "xava-x86_64.AppImage"))][0].tag_name') && \
+RUN LATEST=$(curl -fsSL https://api.github.com/repos/nikp123/xava/releases | jq -r '[.[] | select(any(.assets[]; .name == "xava-x86_64.AppImage"))][0].tag_name') && \
   aria2c -o xava.appimage https://github.com/nikp123/xava/releases/download/${LATEST}/xava-x86_64.AppImage && \
   chmod +x xava.appimage && \
   ./xava.appimage --appimage-extract && \
