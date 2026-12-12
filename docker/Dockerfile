@@ -772,10 +772,10 @@ RUN aria2c -o slack.deb https://downloads.slack-edge.com/desktop-releases/linux/
 RUN curl -fsSL https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-linux-x86_64.tgz | sudo tar -C /usr/local/bin -xzf - speedtest
 
 # Install t3code
-RUN git clone --depth 100 --branch feat/paired-environment-themes https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
+RUN git clone --depth 100 https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
   npx pnpm install && \
-  T3CODE_DESKTOP_TARGET=deb T3CODE_DESKTOP_VERSION=0.1.8-nightly.20261106.9001 npx vp run dist:desktop:artifact && \
+  T3CODE_DESKTOP_TARGET=deb npx vp run dist:desktop:artifact && \
   sudo dpkg --install release/*.deb && \
   sudo sed -i 's/ %U/ --no-sandbox %U/' /usr/share/applications/t3code.desktop
 
