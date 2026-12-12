@@ -526,8 +526,8 @@ RUN sudo nala update && \
 # Install gtk-theme-switch
 RUN sudo nala update && \
   sudo nala install libgtk2.0-dev && \
-  git clone --depth 1 https://github.com/sabrehagen/gtk-theme-switch /opt/gtk-theme-switch && \
-  cd /opt/gtk-theme-switch && \
+  git clone --depth 1 https://github.com/sabrehagen/gtk-theme-switch $DESKTOP_ENVIRONMENT_SOURCE_HOME/gtk-theme-switch && \
+  cd $DESKTOP_ENVIRONMENT_SOURCE_HOME/gtk-theme-switch && \
   make && \
   sudo install --mode 755 switch2 /usr/local/bin/gtk-theme-switch2
 
