@@ -543,7 +543,9 @@ RUN sudo nala update && \
   rm handy.deb
 
 # Install hermes-agent
-RUN curl -fsSL https://raw.githubusercontent.com/nousresearch/hermes-agent/main/scripts/install.sh | \
+RUN sudo nala update && \
+  sudo env DEBIAN_FRONTEND=noninteractive nala install --no-install-recommends xfce4-panel xfce4-settings xfce4-terminal xfdesktop4 xfwm4 && \
+  curl -fsSL https://raw.githubusercontent.com/nousresearch/hermes-agent/main/scripts/install.sh | \
   HERMES_INSTALL_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HERMES_AGENT bash -s -- --skip-setup --include-desktop && \
   rm -f $HOME/.zshrc $HOME/.zprofile
 
