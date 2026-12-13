@@ -892,9 +892,9 @@ RUN curl -fsSL https://dl.yarnpkg.com/debian/pubkey.gpg | sudo gpg --dearmor --o
 
 # Install npm global utilities
 RUN npm install --global \
+  @earendil-works/pi-coding-agent \
   @google/gemini-cli \
   @openai/codex \
-  @mariozechner/pi-coding-agent \
   @sourcegraph/amp \
   aicommit2 \
   carbonyl \
