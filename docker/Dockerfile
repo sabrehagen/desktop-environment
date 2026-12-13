@@ -319,6 +319,9 @@ RUN sudo nala update && \
   sudo install target/release/alacritty /usr/local/bin && \
   rm -rf $DESKTOP_ENVIRONMENT_SOURCE_HOME/alacritty
 
+# Install antigravity
+RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
+
 # Install arc
 RUN git clone --depth 100 https://github.com/jm33-m0/arc && \
   sudo go build -C arc/v2/cmd/arc -o /usr/local/bin/arc && \
@@ -893,7 +896,6 @@ RUN curl -fsSL https://dl.yarnpkg.com/debian/pubkey.gpg | sudo gpg --dearmor --o
 # Install npm global utilities
 RUN npm install --global \
   @earendil-works/pi-coding-agent \
-  @google/gemini-cli \
   @openai/codex \
   @sourcegraph/amp \
   aicommit2 \
