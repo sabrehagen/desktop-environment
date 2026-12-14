@@ -160,7 +160,7 @@ RUN sudo nala purge systemd-resolved
 
 # Install desktop environment core utilities
 RUN sudo nala update && \
-  sudo env DEBIAN_FRONTEND=noninteractive nala install \
+  sudo env DEBIAN_FRONTEND=noninteractive nala install --no-install-recommends \
   acpi \
   alsa-base \
   alsa-utils \
@@ -169,6 +169,7 @@ RUN sudo nala update && \
   arandr \
   asciinema \
   autoconf \
+  automake \
   bat \
   bc \
   build-essential \
@@ -188,6 +189,7 @@ RUN sudo nala update && \
   feh \
   ffmpeg \
   figlet \
+  file \
   fonts-noto-color-emoji \
   g++ \
   gcc \
@@ -215,6 +217,7 @@ RUN sudo nala update && \
   libgtk-3-0t64 \
   libnotify-bin \
   libnss3-tools \
+  librsvg2-common \
   libsecret-1-0 \
   libssl-dev \
   libterm-readkey-perl \
@@ -223,6 +226,7 @@ RUN sudo nala update && \
   maim \
   make \
   man-db \
+  manpages \
   mesa-utils \
   mpc \
   mpd \
@@ -231,6 +235,7 @@ RUN sudo nala update && \
   nasm \
   ncat \
   ncdu \
+  ncurses-term \
   neovim \
   net-tools \
   netcat-openbsd \
@@ -275,15 +280,18 @@ RUN sudo nala update && \
   tree \
   unclutter-xfixes \
   unrar \
+  unzip \
   usbutils \
   vim \
   wdiff \
+  wget \
   wireplumber \
   wmctrl \
   x2x \
   xauth \
   xautolock \
   xclip \
+  xdg-user-dirs \
   xdotool \
   xinit \
   xinput \
@@ -295,6 +303,7 @@ RUN sudo nala update && \
   yq \
   yt-dlp \
   zathura \
+  zip \
   zsh && \
   sudo apt-file update
 
@@ -552,7 +561,7 @@ RUN sudo nala update && \
 
 # Install hints
 RUN sudo nala update && \
-  sudo nala install gir1.2-gtk-4.0 libcairo2-dev libdbus-1-dev libgirepository1.0-dev gcc libwnck-3-dev && \
+  sudo nala install at-spi2-core gir1.2-gtk-4.0 libcairo2-dev libdbus-1-dev libgirepository1.0-dev gcc libwnck-3-dev && \
   HINTS_EXPECTED_BIN_DIR=$HOME/.local/bin uv tool install git+https://github.com/AlfredoSequeida/hints.git && \
   echo 'ACCESSIBILITY_ENABLED=1\nGNOME_ACCESSIBILITY=1\nGTK_MODULES=gail:atk-bridge\nQT_ACCESSIBILITY=1\nQT_LINUX_ACCESSIBILITY_ALWAYS_ON=1' | sudo tee --append /etc/environment >/dev/null
 
