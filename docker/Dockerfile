@@ -209,6 +209,7 @@ RUN sudo nala update && \
   iputils-ping \
   jackd2 \
   jq \
+  kbd \
   keychain \
   ksnip \
   libappindicator3-dev \
