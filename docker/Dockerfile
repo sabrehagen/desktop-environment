@@ -811,7 +811,7 @@ RUN aria2c -o telegram.tar.xz https://telegram.org/dl/desktop/linux && \
   sudo ln -s $DESKTOP_ENVIRONMENT_SOURCE_HOME/Telegram/Telegram /usr/local/bin/telegram
 
 # Install thorium
-RUN URL=$(curl -fsSL https://api.github.com/repos/Alex313031/thorium/releases?per_page=20 | jq -r '[.[] | .assets[] | select(.name | endswith("_AVX2.deb"))] | first | .browser_download_url') && \
+RUN URL=$(curl -fsSL https://api.github.com/repos/gz83/thorium/releases?per_page=20 | jq -r '[.[] | .assets[] | select(.name | endswith("_AVX2.deb"))] | first | .browser_download_url') && \
   aria2c -o thorium.deb $URL && \
   sudo nala install ./thorium.deb && \
   rm thorium.deb
