@@ -321,13 +321,9 @@ RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly --
 RUN curl -fsSL https://astral.sh/uv/install.sh | sudo env UV_UNMANAGED_INSTALL=/usr/local/bin sh
 
 # Install alacritty
-RUN sudo nala update && \
-  sudo nala install libfreetype6-dev libfontconfig1-dev libxcb-xfixes0-dev libxkbcommon-dev python3 && \
-  git clone --depth 100 --branch graphics https://github.com/ayosec/alacritty $DESKTOP_ENVIRONMENT_SOURCE_HOME/alacritty && \
-  cd $DESKTOP_ENVIRONMENT_SOURCE_HOME/alacritty && \
-  cargo build --release --no-default-features --features=x11 && \
-  sudo install target/release/alacritty /usr/local/bin && \
-  rm -rf $DESKTOP_ENVIRONMENT_SOURCE_HOME/alacritty
+RUN curl -fsSL https://github.com/ayosec/alacritty/releases/latest/download/alacritty-linux-x86_64.gz | \
+  gunzip | sudo tee /usr/local/bin/alacritty >/dev/null && \
+  sudo chmod +x /usr/local/bin/alacritty
 
 # Install antigravity
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
@@ -703,7 +699,8 @@ RUN curl -fsSL https://downloads.1password.com/linux/keys/1password.asc | sudo g
   sudo nala install 1password-cli
 
 # Install oxker
-RUN cargo install --git https://github.com/sabrehagen/oxker --branch fix/bollard-secret-to-models
+RUN curl -fsSL https://github.com/mrjackwills/oxker/releases/latest/download/oxker_linux_x86_64.tar.gz | \
+  sudo tar -C /usr/local/bin -xzf - oxker
 
 # Install pcmanfm
 RUN sudo nala update && \
