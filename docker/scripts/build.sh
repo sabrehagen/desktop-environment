@@ -12,7 +12,7 @@ export NVIDIA_DRIVER_VERSION=${NVIDIA_DRIVER_VERSION-$(cat /sys/module/nvidia/ve
 # Capture build start time
 BUILD_START_TIME=$(date +%s)
 
-docker build \
+docker buildx build \
   --build-arg CACHEBUST_APPS=$(cat $REPO_ROOT/.cachebust-apps 2>/dev/null) \
   --build-arg CACHEBUST_DOTFILES=$(cat $REPO_ROOT/.cachebust-dotfiles 2>/dev/null) \
   --build-arg DESKTOP_ENVIRONMENT_CONTAINER_GIT_SHA=$(git --git-dir $REPO_ROOT/.git rev-parse HEAD | cut -b 1-7) \
@@ -57,6 +57,7 @@ docker build \
   --build-arg DESKTOP_ENVIRONMENT_USER=$DESKTOP_ENVIRONMENT_USER \
   --build-arg NVIDIA_DRIVER_VERSION=$NVIDIA_DRIVER_VERSION \
   --file $REPO_ROOT/docker/Dockerfile \
+  --load \
   --secret id=user_password,env=DESKTOP_ENVIRONMENT_HOST_USER_PASSWORD \
   --tag $DESKTOP_ENVIRONMENT_REGISTRY/$DESKTOP_ENVIRONMENT_CONTAINER_IMAGE:$DESKTOP_ENVIRONMENT_CONTAINER_TAG \
   --tag $DESKTOP_ENVIRONMENT_REGISTRY/$DESKTOP_ENVIRONMENT_CONTAINER_IMAGE:latest \
