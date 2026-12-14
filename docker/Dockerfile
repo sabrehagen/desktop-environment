@@ -300,6 +300,7 @@ RUN sudo nala update && \
   xorg \
   xsel \
   xserver-xorg \
+  xserver-xorg-legacy \
   xsettingsd \
   xterm \
   yq \
