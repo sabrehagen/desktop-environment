@@ -176,6 +176,7 @@ RUN sudo nala update && \
   cmake \
   cmatrix \
   colorized-logs \
+  copyq \
   curl \
   dbus-x11 \
   ddcutil \
