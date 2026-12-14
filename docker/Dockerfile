@@ -27,7 +27,6 @@ ARG DESKTOP_ENVIRONMENT_SOURCE_PYWAL
 ARG DESKTOP_ENVIRONMENT_SOURCE_QJACKCTL
 ARG DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH
 ARG DESKTOP_ENVIRONMENT_SOURCE_QT5CT
-ARG DESKTOP_ENVIRONMENT_SOURCE_QUILL
 ARG DESKTOP_ENVIRONMENT_SOURCE_T3CODE
 ARG DESKTOP_ENVIRONMENT_SOURCE_TMUX
 ARG DESKTOP_ENVIRONMENT_SOURCE_VCSH
@@ -65,7 +64,6 @@ ENV DESKTOP_ENVIRONMENT_SOURCE_PYWAL=$DESKTOP_ENVIRONMENT_SOURCE_PYWAL
 ENV DESKTOP_ENVIRONMENT_SOURCE_QJACKCTL=$DESKTOP_ENVIRONMENT_SOURCE_QJACKCTL
 ENV DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH=$DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH
 ENV DESKTOP_ENVIRONMENT_SOURCE_QT5CT=$DESKTOP_ENVIRONMENT_SOURCE_QT5CT
-ENV DESKTOP_ENVIRONMENT_SOURCE_QUILL=$DESKTOP_ENVIRONMENT_SOURCE_QUILL
 ENV DESKTOP_ENVIRONMENT_SOURCE_T3CODE=$DESKTOP_ENVIRONMENT_SOURCE_T3CODE
 ENV DESKTOP_ENVIRONMENT_SOURCE_TMUX=$DESKTOP_ENVIRONMENT_SOURCE_TMUX
 ENV DESKTOP_ENVIRONMENT_SOURCE_VCSH=$DESKTOP_ENVIRONMENT_SOURCE_VCSH
@@ -761,15 +759,10 @@ RUN sudo nala update && \
   sudo make install
 
 # Install quill
-RUN git clone --depth 100 https://github.com/sabrehagen/quill $DESKTOP_ENVIRONMENT_SOURCE_QUILL && \
-  cd $DESKTOP_ENVIRONMENT_SOURCE_QUILL && \
-  cargo build --features ui --locked --release && \
-  aria2c --out quill-bundle.tar.gz https://github.com/shinycake/quill/releases/latest/download/quill-linux-x86_64-bundle.tar.gz && \
+RUN aria2c --out quill-bundle.tar.gz https://github.com/shinycake/quill/releases/latest/download/quill-linux-x86_64-bundle.tar.gz && \
   tar --extract --file quill-bundle.tar.gz --gzip && \
-  install --mode 755 target/release/quill quill-linux-x86_64/quill && \
   sudo quill-linux-x86_64/install.sh /usr/local && \
-  rm -rf quill-bundle.tar.gz quill-linux-x86_64 && \
-  cargo clean
+  rm -rf quill-bundle.tar.gz quill-linux-x86_64
 
 # Install shfmt
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/mvdan/sh/releases/latest | xargs basename) && \
