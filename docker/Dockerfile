@@ -632,7 +632,7 @@ RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/c
 
 # Install ncmpcpp
 RUN sudo nala update && \
-  sudo nala install libboost-all-dev libcurl4-gnutls-dev libfftw3-dev libmpdclient-dev libncursesw5-dev libreadline-dev libtag1-dev && \
+  sudo nala install libboost-date-time-dev libboost-filesystem-dev libboost-locale-dev libboost-program-options-dev libboost-regex-dev libboost-thread-dev libcurl4-gnutls-dev libfftw3-dev libmpdclient-dev libncursesw5-dev libreadline-dev libtag1-dev && \
   git clone --depth 100 https://github.com/ncmpcpp/ncmpcpp $DESKTOP_ENVIRONMENT_SOURCE_NCMPCPP && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_NCMPCPP && \
   autoreconf -fiv && \
