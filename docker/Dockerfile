@@ -762,6 +762,12 @@ RUN aria2c --out quill-bundle.tar.gz https://github.com/shinycake/quill/releases
   sudo quill-linux-x86_64/install.sh /usr/local && \
   rm -rf quill-bundle.tar.gz quill-linux-x86_64
 
+# Install rclone
+RUN aria2c --out rclone.deb https://downloads.rclone.org/rclone-current-linux-amd64.deb && \
+  sudo nala update && \
+  sudo nala install ./rclone.deb && \
+  rm rclone.deb
+
 # Install shfmt
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/mvdan/sh/releases/latest | xargs basename) && \
   sudo aria2c -d /usr/local/bin -o shfmt https://github.com/mvdan/sh/releases/download/${LATEST}/shfmt_${LATEST}_linux_amd64 && \
