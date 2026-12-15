@@ -860,6 +860,13 @@ RUN sudo nala update && \
   sudo make install && \
   make clean
 
+# Install vikunja
+RUN LATEST=$(curl --fail --head --location --output /dev/null --show-error --silent --write-out '%{url_effective}' https://github.com/go-vikunja/vikunja/releases/latest | xargs basename) && \
+  aria2c --out vikunja.zip https://github.com/go-vikunja/vikunja/releases/download/$LATEST/vikunja-$LATEST-linux-amd64-full.zip && \
+  unzip vikunja.zip vikunja-$LATEST-linux-amd64 && \
+  sudo install --mode 755 vikunja-$LATEST-linux-amd64 /usr/local/bin/vikunja && \
+  rm -rf vikunja.zip vikunja-$LATEST-linux-amd64
+
 # Install walogram
 RUN git clone --depth 100 https://github.com/sabrehagen/walogram $DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM && \
