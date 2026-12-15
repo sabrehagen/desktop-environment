@@ -25,6 +25,7 @@ A read from the live system is current by definition; a cached file is not. Stal
 - After committing to a vcsh dotfiles repo or this repository, always push immediately.
 - Never use `git push --force`. Use `git push --force-with-lease` instead — it refuses to push if the remote ref has moved since your last fetch, preventing accidental clobbering of work pushed from elsewhere. Before any force-push, run `git fetch` so the lease check has accurate state, and run `git log origin/<branch>..HEAD` and `git log HEAD..origin/<branch>` to inspect exactly what you're about to keep and replace.
 - When forking a project, clone it to `$HOME/repositories/sabrehagen/`.
+- When creating a new dotfiles repo on GitHub, set its description to `dotfiles <program-name>` in all lowercase.
 
 ---
 
