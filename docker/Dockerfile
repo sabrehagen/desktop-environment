@@ -470,15 +470,6 @@ RUN aria2c -o fontawesome.zip https://github.com/FortAwesome/Font-Awesome/releas
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/junegunn/fzf/releases/latest | xargs basename) && \
   curl -fsSL https://github.com/junegunn/fzf/releases/download/${LATEST}/fzf-${LATEST#v}-linux_amd64.tar.gz | sudo tar -xz -C /usr/local/bin
 
-# Install gcsf
-RUN sudo nala update && \
-  sudo nala install fuse3 libfuse-dev libssl-dev pkg-config && \
-  cargo install gcsf && \
-  echo 'user_allow_other' | sudo tee --append /etc/fuse.conf >/dev/null && \
-  sudo chmod u=rw,go=r /etc/fuse.conf && \
-  sudo chown root:root /etc/fuse.conf && \
-  mkdir $HOME/gdrive
-
 # Install gh
 RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg && \
   sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg && \
@@ -765,8 +756,11 @@ RUN aria2c --out quill-bundle.tar.gz https://github.com/shinycake/quill/releases
 # Install rclone
 RUN aria2c --out rclone.deb https://downloads.rclone.org/rclone-current-linux-amd64.deb && \
   sudo nala update && \
-  sudo nala install ./rclone.deb && \
-  rm rclone.deb
+  sudo nala install ./rclone.deb fuse3 && \
+  rm rclone.deb && \
+  echo 'user_allow_other' | sudo tee --append /etc/fuse.conf >/dev/null && \
+  sudo chmod u=rw,go=r /etc/fuse.conf && \
+  sudo chown root:root /etc/fuse.conf
 
 # Install shfmt
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/mvdan/sh/releases/latest | xargs basename) && \
