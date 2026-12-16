@@ -1,24 +1,18 @@
 #!/bin/bash
-# Parse BuildKit --progress=plain output and the Dockerfile to produce a per-step
-# timing table. Each RUN instruction is mapped back to the comment that precedes it.
-#
-# Usage: parse-build-timings.sh <build-log> <dockerfile>
-# Output: tab-separated lines of "label\tduration" written to stdout.
+# Parse BuildKit plain progress output and the Dockerfile into a per-step timing table
 
 BUILD_LOG=$1
 DOCKERFILE=$2
 
-[ ! -f "$BUILD_LOG" ] || [ ! -f "$DOCKERFILE" ] && exit 0
+test -f $BUILD_LOG && test -f $DOCKERFILE || exit 0
 
-# Build an ordered list of labels for each RUN instruction in the Dockerfile.
-# Index 1 = first RUN, index 2 = second RUN, etc.
+# Collect the preceding comment for each RUN instruction in Dockerfile order
 declare -A COMMENT_BY_INDEX
 RUN_INDEX=0
 PREV_COMMENT=
 IN_RUN=false
 while IFS= read -r line; do
   if $IN_RUN; then
-    # Check if this continuation line ends with backslash
     if [[ $line =~ \\$ ]]; then
       continue
     fi
@@ -27,8 +21,7 @@ while IFS= read -r line; do
     PREV_COMMENT=$line
   elif [[ $line =~ ^RUN\  ]]; then
     RUN_INDEX=$((RUN_INDEX + 1))
-    if [ -n "$PREV_COMMENT" ]; then
-      # Strip leading "# " from comment
+    if test ${PREV_COMMENT:+x}; then
       COMMENT_BY_INDEX[$RUN_INDEX]=${PREV_COMMENT#\# }
     fi
     PREV_COMMENT=
@@ -37,46 +30,49 @@ while IFS= read -r line; do
       continue
     fi
   else
-    [[ -z $line ]] || PREV_COMMENT=
+    [[ -z $line || $line =~ ^ARG\  ]] || PREV_COMMENT=
   fi
-done < "$DOCKERFILE"
+done < $DOCKERFILE
 
-# Parse BuildKit plain-progress output.
-# Lines of interest:
-#   #N [stage-0 M/T] RUN <command>...    (step start, captures step index M)
-#   #N DONE Xs                           (step completion with duration)
-#   #N CACHED                            (cached step, duration = 0)
-declare -A STEP_INDEX  # Maps BuildKit step id to Dockerfile RUN index
-declare -A STEP_CMD    # Maps BuildKit step id to truncated command
+# Parse BuildKit plain progress output for RUN steps, export steps, and durations
+declare -A STEP_STAGE_INDEX
+declare -A STEP_CMD
+declare -A EXPORT_LABEL
 declare -A STEP_TIME
 
 while IFS= read -r line; do
-  # Match step command: "#12 [stage-0 5/42] RUN apt-get update ..."
   if [[ $line =~ ^'#'([0-9]+)[[:space:]]+\[stage-0[[:space:]]+([0-9]+)/[0-9]+\][[:space:]]+RUN[[:space:]]+(.*) ]]; then
     STEP_ID=${BASH_REMATCH[1]}
-    STEP_INDEX[$STEP_ID]=${BASH_REMATCH[2]}
-    STEP_CMD[$STEP_ID]=$(echo "${BASH_REMATCH[3]}" | cut -c1-60)
-  fi
-  # Match DONE: "#12 DONE 15.2s"
-  if [[ $line =~ ^'#'([0-9]+)' DONE '([0-9.]+)'s' ]]; then
+    STEP_STAGE_INDEX[$STEP_ID]=${BASH_REMATCH[2]}
+    STEP_CMD[$STEP_ID]=${BASH_REMATCH[3]:0:60}
+  elif [[ $line =~ ^'#'([0-9]+)' '(exporting\ to\ image|exporting\ cache.*)$ ]]; then
+    STEP_ID=${BASH_REMATCH[1]}
+    EXPORT_LABEL[$STEP_ID]=${BASH_REMATCH[2]}
+  elif [[ $line =~ ^'#'([0-9]+)' DONE '([0-9.]+)'s' ]]; then
     STEP_ID=${BASH_REMATCH[1]}
     STEP_TIME[$STEP_ID]=${BASH_REMATCH[2]}
-  fi
-  # Match CACHED: "#12 CACHED"
-  if [[ $line =~ ^'#'([0-9]+)' CACHED' ]]; then
+  elif [[ $line =~ ^'#'([0-9]+)' CACHED' ]]; then
     STEP_ID=${BASH_REMATCH[1]}
     STEP_TIME[$STEP_ID]=cached
   fi
-done < "$BUILD_LOG"
+done < $BUILD_LOG
 
-# Emit rows sorted by step id (execution order)
-for STEP_ID in $(echo "${!STEP_CMD[@]}" | tr ' ' '\n' | sort -n); do
+# Emit RUN steps in Dockerfile order so each pairs with its Dockerfile comment
+RUN_NUM=0
+while read -r _ STEP_ID; do
+  RUN_NUM=$((RUN_NUM + 1))
   DURATION=${STEP_TIME[$STEP_ID]:-unknown}
-  IDX=${STEP_INDEX[$STEP_ID]}
-  LABEL=${COMMENT_BY_INDEX[$IDX]:-}
-  # If no comment match, use a truncated version of the command itself
-  if [ -z "$LABEL" ]; then
-    LABEL=$(echo "${STEP_CMD[$STEP_ID]}" | cut -c1-60)
-  fi
-  echo -e "${LABEL}\t${DURATION}"
+  LABEL=${COMMENT_BY_INDEX[$RUN_NUM]:-${STEP_CMD[$STEP_ID]}}
+  printf '%s\t%s\n' "$LABEL" "$DURATION"
+done < <(
+  for STEP_ID in "${!STEP_STAGE_INDEX[@]}"; do
+    printf '%s %s\n' "${STEP_STAGE_INDEX[$STEP_ID]}" "$STEP_ID"
+  done | sort --numeric-sort
+)
+
+# Emit image and cache export steps in execution order
+for STEP_ID in $(printf '%s\n' "${!EXPORT_LABEL[@]}" | sort --numeric-sort); do
+  DURATION=${STEP_TIME[$STEP_ID]:-unknown}
+  LABEL=${EXPORT_LABEL[$STEP_ID]}
+  printf '%s\t%s\n' "${LABEL^}" "$DURATION"
 done
