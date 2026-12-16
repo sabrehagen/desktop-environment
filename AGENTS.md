@@ -23,7 +23,6 @@ Never write a state file when the state can be inferred on demand from the runni
 # Git and vcsh
 
 - Application files are managed by `vcsh` and can live anywhere under `$HOME` (`.config/...`, `.local/bin/...`, `.ssh/...`, `.<appname>`, etc.). Use `vcsh list` and `vcsh <repo> ls-files $HOME`, and always run `vcsh which <path>` (a leading `~/` or `$HOME/` is stripped automatically) before claiming a file is or is not tracked — never infer tracking status from the path.
-- Always ask the user before committing changes to vcsh repos or this repository, quoting the exact commit message.
 - Commit messages: terse kebab-case, 2–4 words max. Never use "add" — name the thing (`my-config`, not `add-my-config`). Prefix removals with `no-` (`no-my-config`). Keep as short as possible (`man-colours`, not `fix-man-page-colours-groff-no-sgr`).
 - Before staging, inspect `git diff` or `vcsh <repo> diff` and stage only hunks from the current task. Never use interactive `--patch`. If a file contains unrelated modifications, hard-reset it to a clean baseline (`git checkout <commit> -- <file>` or `vcsh <repo> reset --hard <commit>`), re-apply each set of changes surgically, and commit them separately. Never stage a file without confirming it contains only your changes.
 - Push immediately after committing to a vcsh dotfiles repo or this repository.
