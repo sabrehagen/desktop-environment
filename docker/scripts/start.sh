@@ -38,10 +38,10 @@ docker run \
   --env DESKTOP_ENVIRONMENT_HOSTNAME \
   --env DESKTOP_ENVIRONMENT_SOURCE_DESKTOP_ENVIRONMENT \
   --env DESKTOP_ENVIRONMENT_X_HEADLESS \
+  --group-add $(getent group input | cut --delimiter : --fields 3) \
   --group-add $(getent group render | cut --delimiter : --fields 3) \
   --group-add $DESKTOP_ENVIRONMENT_HOST_DOCKER_GROUP_ID \
   --group-add audio \
-  --group-add input \
   --group-add plugdev \
   --group-add tty \
   --group-add video \
