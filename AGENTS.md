@@ -43,6 +43,7 @@ Never write a state file when the state can be inferred on demand from the runni
 - Pass arguments to long-form flags with space (`--flag value`), not equals (`--flag=value`). Known exceptions — optional-argument flags that silently break with space: `git diff --color=always`, `grep --color=auto`, `ls --color=auto`.
 - Maintain alphabetical order in ordered lists (program arguments, Dockerfile package installs, aliases, startup order, config options). Do not reorder existing unsorted lists unless asked; insert new entries alphabetically relative to neighbours.
 - Avoid quotes where possible; prefer single quotes over double quotes when required.
+- Use `$VAR`, not `${VAR}`, unless braces are required (parameter expansion like `${VAR:+x}`, adjacent characters, or a config parser that only expands `${VAR}`).
 - Never test variables with `[ -n "$VAR" ]` or `test -n "$VAR"` — use `test ${VAR:+x}` (no quotes needed, POSIX-compatible). Apply the same reasoning to other `[ ... "$VAR" ... ]` patterns: replace with a parameter-expansion form that avoids expansion hazards rather than quoting around them.
 - Never prefix an interpreter (`bash`, etc.) when invoking a script with a shebang — call it directly (`./script.sh`).
 - Never add `set -e`, `set -o pipefail`, or similar options already set by the execution environment (e.g. GitHub Actions `run:` steps use `bash -e -o pipefail` by default).
