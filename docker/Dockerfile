@@ -35,6 +35,7 @@ ARG DESKTOP_ENVIRONMENT_SOURCE_WAL_CHROME_EXTENSION
 ARG DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM
 ARG DESKTOP_ENVIRONMENT_SOURCE_WARNAI
 ARG DESKTOP_ENVIRONMENT_SOURCE_WHATFILES
+ARG DESKTOP_ENVIRONMENT_SOURCE_WHATRUST
 ARG DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP
 ARG DESKTOP_ENVIRONMENT_USER
 
@@ -72,6 +73,7 @@ ENV DESKTOP_ENVIRONMENT_SOURCE_WAL_CHROME_EXTENSION=$DESKTOP_ENVIRONMENT_SOURCE_
 ENV DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM=$DESKTOP_ENVIRONMENT_SOURCE_WALOGRAM
 ENV DESKTOP_ENVIRONMENT_SOURCE_WARNAI=$DESKTOP_ENVIRONMENT_SOURCE_WARNAI
 ENV DESKTOP_ENVIRONMENT_SOURCE_WHATFILES=$DESKTOP_ENVIRONMENT_SOURCE_WHATFILES
+ENV DESKTOP_ENVIRONMENT_SOURCE_WHATRUST=$DESKTOP_ENVIRONMENT_SOURCE_WHATRUST
 ENV DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP=$DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP
 ENV DESKTOP_ENVIRONMENT_USER=$DESKTOP_ENVIRONMENT_USER
 
@@ -883,6 +885,17 @@ RUN git clone --depth 100 https://github.com/spieglt/whatfiles $DESKTOP_ENVIRONM
   cd $DESKTOP_ENVIRONMENT_SOURCE_WHATFILES && \
   make -j$(nproc) && \
   sudo make install
+
+# Install whatrust
+RUN sudo nala update && \
+  sudo nala install libayatana-appindicator3-dev libwebkit2gtk-4.1-dev && \
+  git clone --depth 100 https://github.com/sabrehagen/whatRust $DESKTOP_ENVIRONMENT_SOURCE_WHATRUST && \
+  cd $DESKTOP_ENVIRONMENT_SOURCE_WHATRUST/src-tauri && \
+  cargo build --locked --release && \
+  sudo install --mode 755 target/release/whatrust /usr/local/bin/whatrust && \
+  sudo mkdir --parents /usr/share/icons/hicolor/128x128/apps && \
+  sudo install --mode 644 icons/128x128.png /usr/share/icons/hicolor/128x128/apps/whatrust.png && \
+  cargo clean
 
 # Install xava
 RUN LATEST=$(curl -fsSL https://api.github.com/repos/nikp123/xava/releases | jq -r '[.[] | select(any(.assets[]; .name == "xava-x86_64.AppImage"))][0].tag_name') && \
