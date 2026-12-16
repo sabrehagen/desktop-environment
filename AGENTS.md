@@ -14,7 +14,7 @@ Never write a state file when the state can be inferred on demand from the runni
 
 - Main entrypoint: `$HOME/.config/scripts/startup.sh`. Environment interrogation and control scripts live in `$HOME/.config/scripts/`.
 - Never kill the tmux server (`tmux kill-server`, `pkill tmux`, `killall tmux`, etc.) — all desktop services share one tmux server launched by `startup.sh`. Target a single service by session name (`tmux kill-session -t <name>`).
-- Always run `docker/scripts/volume-chown.sh` before `docker/scripts/restart.sh` (or `start.sh`) so newly created volumes are owned by the user before container services start writing to them.
+- When a new volume has been added, run `docker/scripts/volume-chown.sh` before `docker/scripts/restart.sh` (or `start.sh`) so it is owned by the user before container services start writing to it; skip it on routine restarts.
 - Clone forked projects to `$HOME/repositories/sabrehagen/`.
 
 ---
