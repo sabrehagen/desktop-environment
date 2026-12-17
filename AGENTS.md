@@ -12,7 +12,7 @@ Never write a state file when the state can be inferred on demand from the runni
 
 # Environment
 
-- The desktop environment always runs inside a Docker container on a host, which is accessible when host-level services or operations are required: run host commands via `$HOME/.config/scripts/host-ssh.sh` (or `host-ssh-tty.sh`, `host-scp.sh`) and interact with the host Docker daemon via the mounted `/var/run/docker.sock`.
+- The desktop environment runs inside a Docker container on a host, though agents may run either inside the container or directly on the host (check `test -f /.dockerenv`). Only use `$HOME/.config/scripts/host-ssh.sh` (or `host-ssh-tty.sh`, `host-scp.sh`) from inside the container; from the host, run host commands directly and container commands via `docker exec desktop-environment`. Inside the container, interact with the host Docker daemon via the mounted `/var/run/docker.sock`.
 - Main entrypoint: `$HOME/.config/scripts/startup.sh`. Environment interrogation and control scripts live in `$HOME/.config/scripts/`.
 - Never kill the tmux server (`tmux kill-server`, `pkill tmux`, `killall tmux`, etc.) — all desktop services share one tmux server launched by `startup.sh`. Target a single service by session name (`tmux kill-session -t <name>`).
 - When a new volume has been added, run `docker/scripts/volume-chown.sh` before `docker/scripts/restart.sh` (or `start.sh`) so it is owned by the user before container services start writing to it; skip it on routine restarts.
