@@ -887,7 +887,8 @@ RUN git clone --depth 100 https://github.com/spieglt/whatfiles $DESKTOP_ENVIRONM
   sudo make install
 
 # Install whatrust
-RUN sudo nala update && \
+RUN ulimit -n 65536 && \
+  sudo nala update && \
   sudo nala install libayatana-appindicator3-dev libwebkit2gtk-4.1-dev && \
   git clone --depth 100 https://github.com/sabrehagen/whatRust $DESKTOP_ENVIRONMENT_SOURCE_WHATRUST && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_WHATRUST/src-tauri && \
