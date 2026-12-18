@@ -119,6 +119,8 @@ tmux new-session \
 
 ### 3. Persistent state and cache (stateful apps only)
 
+Never persist secrets in Docker state volumes — secrets must not exist on disk until `$HOME/.config/scripts/clone-secrets.sh` is run. Store secrets in a private `dotfiles-*` vcsh repo cloned by `clone-secrets.sh` instead, and gate any dependent service in `$HOME/.config/scripts/startup.sh` on `SECRETS_EXIST`.
+
 1. Run the app in a temporary container to find write paths under `$HOME`:
    ```sh
    strace --follow-forks --trace openat,mkdir --output /tmp/myprog-trace.txt myprog
