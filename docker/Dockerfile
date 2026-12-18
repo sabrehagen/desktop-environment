@@ -316,10 +316,12 @@ ARG CACHEBUST_APPS
 RUN echo 'Building from apps onwards...'
 
 # Install rust
-RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly --no-modify-path --profile minimal && \
-  sudo ln -s $HOME/.cargo/bin/cargo /usr/local/bin && \
-  sudo ln -s $HOME/.cargo/bin/rustc /usr/local/bin && \
-  sudo ln -s $HOME/.cargo/bin/rustup /usr/local/bin
+RUN curl -fsSL -o rustup.sh https://sh.rustup.rs && \
+  sh rustup.sh --default-toolchain nightly --no-modify-path --profile minimal --yes && \
+  rm rustup.sh && \
+  sudo ln --symbolic $HOME/.cargo/bin/cargo /usr/local/bin && \
+  sudo ln --symbolic $HOME/.cargo/bin/rustc /usr/local/bin && \
+  sudo ln --symbolic $HOME/.cargo/bin/rustup /usr/local/bin
 
 # Install uv
 RUN curl -fsSL https://astral.sh/uv/install.sh | sudo env UV_UNMANAGED_INSTALL=/usr/local/bin sh
