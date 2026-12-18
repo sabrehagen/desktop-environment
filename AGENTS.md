@@ -135,3 +135,7 @@ tmux new-session \
      --volume DESKTOP_ENVIRONMENT_STATE_MYPROG:$DESKTOP_ENVIRONMENT_STATE_MYPROG \
      --volume DESKTOP_ENVIRONMENT_CACHE_MYPROG:$DESKTOP_ENVIRONMENT_CACHE_MYPROG \
    ```
+4. **Live sync before restart:** when installing or running the program in the currently running container before restarting with the new volumes mounted, run `docker/scripts/volume-sync.sh` (e.g. in a detached tmux session) for each new state/cache volume so live writes are continuously mirrored and not lost on container restart:
+   ```sh
+   docker/scripts/volume-sync.sh DESKTOP_ENVIRONMENT_STATE_MYPROG
+   ```
