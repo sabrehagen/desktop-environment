@@ -501,6 +501,10 @@ RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/a
   tar -C $DESKTOP_ENVIRONMENT_SOURCE_HOME/github-actions-runner -xzf actions-runner.tar.gz && \
   rm actions-runner.tar.gz
 
+# Install gnome-keyring
+RUN sudo nala update && \
+  sudo nala install gnome-keyring libsecret-tools --no-install-recommends
+
 # Install gotop
 RUN git clone --depth 100 https://github.com/sabrehagen/gotop $DESKTOP_ENVIRONMENT_SOURCE_GOTOP && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_GOTOP && \
@@ -613,10 +617,6 @@ RUN git clone --depth 100 https://github.com/gsamokovarov/jump $DESKTOP_ENVIRONM
 # Install kdenlive
 RUN sudo nala update && \
   sudo nala install frei0r-plugins kde-style-breeze kdenlive knewstuff-dialog mediainfo --no-install-recommends
-
-# Install kwallet
-RUN sudo nala update && \
-  sudo nala install libkf5wallet-bin pinentry-qt
 
 # Install musikcube
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/clangen/musikcube/releases/latest | xargs basename) && \
