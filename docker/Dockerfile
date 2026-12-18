@@ -769,6 +769,12 @@ RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/m
   sudo aria2c -d /usr/local/bin -o shfmt https://github.com/mvdan/sh/releases/download/${LATEST}/shfmt_${LATEST}_linux_amd64 && \
   sudo chmod +x /usr/local/bin/shfmt
 
+# Install signal
+RUN curl --fail --location --show-error --silent https://updates.signal.org/desktop/apt/keys.asc | sudo gpg --dearmor --output /usr/share/keyrings/signal-desktop-keyring.gpg && \
+  sudo curl --fail --location --output /etc/apt/sources.list.d/signal-desktop.sources --show-error --silent https://updates.signal.org/static/desktop/apt/signal-desktop.sources && \
+  sudo nala update && \
+  sudo nala install signal-desktop
+
 # Install slack
 RUN curl -fsSL https://packagecloud.io/slacktechnologies/slack/gpgkey | sudo gpg --dearmor --output /etc/apt/keyrings/slack.gpg && \
   echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/slack.gpg] https://packagecloud.io/slacktechnologies/slack/debian jessie main' | sudo tee /etc/apt/sources.list.d/slack.list >/dev/null && \
