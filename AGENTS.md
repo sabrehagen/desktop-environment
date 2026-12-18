@@ -27,7 +27,7 @@ Never write a state file when the state can be inferred on demand from the runni
 - Before staging, inspect `git diff` or `vcsh <repo> diff` and stage only hunks from the current task. Never use interactive `--patch`. If a file contains unrelated modifications, hard-reset it to a clean baseline (`git checkout <commit> -- <file>` or `vcsh <repo> reset --hard <commit>`), re-apply each set of changes surgically, and commit them separately. Never stage a file without confirming it contains only your changes.
 - Push immediately after committing to a vcsh dotfiles repo or this repository.
 - Never use `git push --force`. Run `git fetch`, inspect `git log origin/<branch>..HEAD` and `git log HEAD..origin/<branch>`, then use `git push --force-with-lease`.
-- New dotfiles repos on GitHub: set description to `dotfiles <program-name>` in all lowercase. If the repo contains secrets, create it as private and add it to `$HOME/.config/scripts/clone-secrets.sh`; otherwise create it as public and add it to `$HOME/.dotfiles-bootstrap.sh`.
+- New dotfiles repos on GitHub: set description to `<program-name> dotfiles` in all lowercase. If the repo contains secrets, create it as private and add it to `$HOME/.config/scripts/clone-secrets.sh`; otherwise create it as public and add it to `$HOME/.dotfiles-bootstrap.sh`.
 - When adding a `diff`/`filter` driver to `$HOME/.gitconfig` for a vcsh repo:
   - Track `$HOME/.config/vcsh/repo.d/<repo-name>.git/info/attributes` in that same vcsh repo.
   - Prefix all patterns in the attributes file with `**/` (exact paths like `.config/i3/config` do not match). Verify with `vcsh <repo> check-attr filter diff -- <path>` — `unspecified` means the pattern is wrong.
