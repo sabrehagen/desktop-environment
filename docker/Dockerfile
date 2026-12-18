@@ -766,6 +766,12 @@ RUN aria2c --out rclone.deb https://downloads.rclone.org/rclone-current-linux-am
   sudo chmod u=rw,go=r /etc/fuse.conf && \
   sudo chown root:root /etc/fuse.conf
 
+# Install screenpipe
+RUN aria2c --out screenpipe.deb https://github.com/sabrehagen/screenpipe/releases/latest/download/screenpipe_amd64.deb && \
+  sudo nala update && \
+  sudo nala install ./screenpipe.deb && \
+  rm screenpipe.deb
+
 # Install shfmt
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/mvdan/sh/releases/latest | xargs basename) && \
   sudo aria2c -d /usr/local/bin -o shfmt https://github.com/mvdan/sh/releases/download/${LATEST}/shfmt_${LATEST}_linux_amd64 && \
