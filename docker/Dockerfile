@@ -605,7 +605,7 @@ RUN sudo nala update && \
 # Install jobber
 RUN git clone --depth 100 https://github.com/sabrehagen/jobber $DESKTOP_ENVIRONMENT_SOURCE_JOBBER && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_JOBBER && \
-  make -j$(nproc) && \
+  make -j$(nproc) localstatedir=/var && \
   sudo make install
 
 # Install jump
