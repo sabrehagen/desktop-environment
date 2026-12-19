@@ -757,7 +757,6 @@ RUN aria2c --out quill-bundle.tar.gz https://github.com/sabrehagen/quill/release
 
 # Install rclone
 RUN aria2c --out rclone.deb https://downloads.rclone.org/rclone-current-linux-amd64.deb && \
-  sudo nala update && \
   sudo nala install ./rclone.deb fuse3 && \
   rm rclone.deb && \
   echo 'user_allow_other' | sudo tee --append /etc/fuse.conf >/dev/null && \
@@ -766,7 +765,6 @@ RUN aria2c --out rclone.deb https://downloads.rclone.org/rclone-current-linux-am
 
 # Install screenpipe
 RUN aria2c --out screenpipe.deb https://github.com/sabrehagen/screenpipe/releases/latest/download/screenpipe_amd64.deb && \
-  sudo nala update && \
   sudo nala install ./screenpipe.deb && \
   rm screenpipe.deb
 
@@ -900,7 +898,6 @@ RUN git clone --depth 100 https://github.com/spieglt/whatfiles $DESKTOP_ENVIRONM
 
 # Install whatrust
 RUN aria2c --out whatrust.deb https://github.com/sabrehagen/whatRust/releases/download/deb-latest/whatRust_amd64.deb && \
-  sudo nala update && \
   sudo nala install ./whatrust.deb && \
   rm whatrust.deb
 

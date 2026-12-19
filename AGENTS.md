@@ -53,7 +53,7 @@ Never write a state file when the state can be inferred on demand from the runni
 
 # Dockerfile and testing
 
-- Always use `nala` instead of `apt-get` in Dockerfiles, except the bootstrap step installing `nala`. Run `nala update` before `nala install` in every `RUN` block that installs packages. Never pass `--assume-yes` (already in nala config).
+- Always use `nala` instead of `apt-get` in Dockerfiles, except the bootstrap step installing `nala`. Run `nala update` before `nala install` in every `RUN` block that installs repository packages, but do not run `nala update` before `nala install ./<file>.deb`. Never pass `--assume-yes` (already in nala config).
 - Never install a package already installed earlier in the Dockerfile.
 - Keep all application `RUN` blocks after `Install desktop environment core utilities` in alphabetical order by lowercase application name, each preceded by `# Install <appname>` (exact wording).
 - Always verify changes by testing before reporting completion. For Dockerfile changes:
