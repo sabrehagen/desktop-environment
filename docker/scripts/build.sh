@@ -4,7 +4,7 @@ REPO_ROOT=$(dirname $(readlink -f $0))/../..
 eval "$($REPO_ROOT/docker/scripts/environment.sh)"
 
 # Get host user password to apply to container user
-export DESKTOP_ENVIRONMENT_HOST_USER_PASSWORD=${DESKTOP_ENVIRONMENT_HOST_USER_PASSWORD-$(sudo cat /etc/shadow | grep $DESKTOP_ENVIRONMENT_USER | cut -d: -f2)}
+export DESKTOP_ENVIRONMENT_HOST_USER_PASSWORD=${DESKTOP_ENVIRONMENT_HOST_USER_PASSWORD-$(sudo cat /etc/shadow | grep ^$USER: | cut -d: -f2)}
 
 # Get host nvidia driver version to apply to container
 export NVIDIA_DRIVER_VERSION=${NVIDIA_DRIVER_VERSION-$(cat /sys/module/nvidia/version 2>/dev/null)}
