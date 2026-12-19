@@ -752,7 +752,7 @@ RUN sudo nala update && \
   sudo make install
 
 # Install quill
-RUN aria2c --out quill-bundle.tar.gz https://github.com/shinycake/quill/releases/latest/download/quill-linux-x86_64-bundle.tar.gz && \
+RUN aria2c --out quill-bundle.tar.gz https://github.com/sabrehagen/quill/releases/latest/download/quill-linux-x86_64-bundle.tar.gz && \
   tar --extract --file quill-bundle.tar.gz --gzip && \
   sudo quill-linux-x86_64/install.sh /usr/local && \
   rm -rf quill-bundle.tar.gz quill-linux-x86_64
