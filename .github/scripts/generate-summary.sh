@@ -8,8 +8,7 @@
 #   STEP_BUILD_OUTCOME, STEP_PUSH_OUTCOME, STEP_TEST_OUTCOME, STEP_HEADLESS_OUTCOME,
 #   TIME_BUILD_START, TIME_BUILD_END, TIME_PUSH_START, TIME_PUSH_END
 #
-# On build failure, fetches the last 50 lines of the Build step via the GitHub API:
-#   GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID, RUNNER_NAME (all automatic in GitHub Actions)
+# On build failure, includes the last 50 lines of /tmp/build.log.
 
 fmt() { printf '%dm %02ds' $(($1 / 60)) $(($1 % 60)); }
 
@@ -26,12 +25,20 @@ NOW=$(date +%s)
 START=${TIME_WORKFLOW_START:-${TIME_DEPLOY_START:-$NOW}}
 TOTAL_FMT=$(fmt $(( NOW - START )))
 
-# Host specs
-echo "# Workflow Summary" >> $GITHUB_STEP_SUMMARY
-echo "" >> $GITHUB_STEP_SUMMARY
+# Summary header
+echo '# Workflow Summary' >> $GITHUB_STEP_SUMMARY
+echo '' >> $GITHUB_STEP_SUMMARY
 echo "**Status:** $JOB_STATUS" >> $GITHUB_STEP_SUMMARY
-echo "" >> $GITHUB_STEP_SUMMARY
-echo "## Host Specs" >> $GITHUB_STEP_SUMMARY
+if [[ $STEP_BUILD_OUTCOME == failure ]] && test -s /tmp/build.log; then
+  echo '' >> $GITHUB_STEP_SUMMARY
+  echo '```' >> $GITHUB_STEP_SUMMARY
+  tail --lines 50 /tmp/build.log >> $GITHUB_STEP_SUMMARY
+  echo '```' >> $GITHUB_STEP_SUMMARY
+fi
+
+# Host specs
+echo '' >> $GITHUB_STEP_SUMMARY
+echo '## Host Specs' >> $GITHUB_STEP_SUMMARY
 echo "" >> $GITHUB_STEP_SUMMARY
 echo "| Property | Value |" >> $GITHUB_STEP_SUMMARY
 echo "|---|---|" >> $GITHUB_STEP_SUMMARY
@@ -78,29 +85,3 @@ if [ -s "$BUILD_TIMINGS" ]; then
     echo "| $LABEL | $DURATION_FMT |" >> $GITHUB_STEP_SUMMARY
   done < "$BUILD_TIMINGS"
 fi
-
-# Fetch build step logs via GitHub API on failure
-[ "$STEP_BUILD_OUTCOME" != "failure" ] && exit 0
-
-JOB_ID=$(curl -sf \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" | \
-  jq -r ".jobs[] | select(.runner_name == \"$RUNNER_NAME\") | .id" | head -1)
-
-[ -z "$JOB_ID" ] && exit 0
-
-BUILD_LOGS=$(curl -sL \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/logs" | \
-  awk '/##\[group\]Build\r?$/{depth=1;next} depth==0{next} /##\[group\]/{depth++;next} /##\[endgroup\]/{if(--depth==0)exit;next} {sub(/^[0-9T:.Z]+ /,""); sub(/\r/,""); print}' | \
-  tail -50)
-
-[ -z "$BUILD_LOGS" ] && exit 0
-
-echo "" >> $GITHUB_STEP_SUMMARY
-echo "## Build Error" >> $GITHUB_STEP_SUMMARY
-echo '```' >> $GITHUB_STEP_SUMMARY
-printf '%s\n' "$BUILD_LOGS" >> $GITHUB_STEP_SUMMARY
-echo '```' >> $GITHUB_STEP_SUMMARY
