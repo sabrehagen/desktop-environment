@@ -576,8 +576,8 @@ RUN sudo nala update && \
 # Install i3 extras
 RUN sudo nala update && \
   sudo nala install python3-dev python3-i3ipc && \
-  uv tool install i3-resurrect==1.4.2 && \
-  uv tool install i3altlayout==1.1.1 && \
+  uv tool install i3-resurrect && \
+  uv tool install i3altlayout && \
   uv tool install git+https://github.com/sabrehagen/i3-workspace-names-daemon
 
 # Install i3-focus-last
