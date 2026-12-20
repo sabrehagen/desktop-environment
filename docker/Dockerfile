@@ -541,12 +541,6 @@ RUN sudo nala update && \
   HERMES_INSTALL_DIR=$DESKTOP_ENVIRONMENT_SOURCE_HERMES_AGENT bash -s -- --skip-setup --include-desktop && \
   rm -f $HOME/.zshrc $HOME/.zprofile
 
-# Install hints
-RUN sudo nala update && \
-  sudo nala install at-spi2-core gir1.2-gtk-4.0 libcairo2-dev libdbus-1-dev libgirepository1.0-dev gcc libwnck-3-dev && \
-  HINTS_EXPECTED_BIN_DIR=$HOME/.local/bin uv tool install git+https://github.com/AlfredoSequeida/hints.git && \
-  echo 'ACCESSIBILITY_ENABLED=1\nGNOME_ACCESSIBILITY=1\nGTK_MODULES=gail:atk-bridge\nQT_ACCESSIBILITY=1\nQT_LINUX_ACCESSIBILITY_ALWAYS_ON=1' | sudo tee --append /etc/environment >/dev/null
-
 # Install i3
 RUN sudo nala update && \
   sudo nala install libanyevent-perl libev-dev libpango1.0-dev libstartup-notification0-dev libxcb-cursor-dev libxcb-icccm4-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-shape0-dev libxcb-util0-dev libxcb-xinerama0-dev libxcb-xkb-dev libxcb-xrm-dev libxcb-xrm0 libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libyajl-dev meson ninja-build && \
@@ -706,6 +700,10 @@ RUN sudo nala update && \
 # Install pywal
 RUN git clone --depth 100 https://github.com/sabrehagen/pywal $DESKTOP_ENVIRONMENT_SOURCE_PYWAL && \
   uv tool install $DESKTOP_ENVIRONMENT_SOURCE_PYWAL
+
+# Install qhints-rs
+RUN sudo curl -fsSL -o /usr/local/bin/qhints-rs https://github.com/smllb/qhints-rs/releases/latest/download/qhints-rs && \
+  sudo chmod +x /usr/local/bin/qhints-rs
 
 # Install qjackctl
 RUN sudo nala update && \
@@ -949,9 +947,6 @@ RUN sudo sed -i 's/allowed_users=console/allowed_users=anybody/' /etc/X11/Xwrapp
 
 # Configure nvidia as on-demand offload gpu, enable fan control, and allow headless operation
 RUN echo 'Section "OutputClass"\n Identifier "nvidia"\n MatchDriver "nvidia-drm"\n Driver "nvidia"\n Option "AllowEmptyInitialConfiguration" "true"\n Option "Coolbits" "4"\n Option "PrimaryGPU" "no"\nEndSection' | sudo tee /etc/X11/xorg.conf.d/20-nvidia.conf >/dev/null
-
-# Allow input group access to uinput
-RUN echo 'KERNEL=="uinput", GROUP="input", MODE:="0660"' | sudo tee /etc/udev/rules.d/80-hints.rules >/dev/null
 
 # Restore file ownership and file mode required for chrome-sandbox binaries
 RUN sudo find $DESKTOP_ENVIRONMENT_SOURCE_HOME -type f -name chrome-sandbox \
