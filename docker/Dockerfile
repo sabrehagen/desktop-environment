@@ -226,6 +226,7 @@ RUN sudo nala update && \
   man-db \
   manpages \
   mesa-utils \
+  mesa-vulkan-drivers \
   mpc \
   mpd \
   mpv \
