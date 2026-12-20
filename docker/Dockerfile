@@ -594,6 +594,26 @@ RUN git clone --depth 100 https://github.com/gsamokovarov/jump $DESKTOP_ENVIRONM
 RUN sudo nala update && \
   sudo nala install frei0r-plugins kde-style-breeze kdenlive knewstuff-dialog mediainfo --no-install-recommends
 
+# Install monitoring
+RUN curl -fsSL https://apt.grafana.com/gpg-full.key | sudo tee /etc/apt/keyrings/grafana.asc >/dev/null && \
+  echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main' | sudo tee /etc/apt/sources.list.d/grafana.list >/dev/null && \
+  sudo nala update && \
+  sudo nala install clang grafana libbpf-dev && \
+  sudo aria2c --dir /usr/local/bin --out ebpf_exporter https://github.com/cloudflare/ebpf_exporter/releases/latest/download/ebpf_exporter.x86_64 && \
+  sudo chmod +x /usr/local/bin/ebpf_exporter && \
+  LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/prometheus/node_exporter/releases/latest | xargs basename) && \
+  curl -fsSL https://github.com/prometheus/node_exporter/releases/download/$LATEST/node_exporter-${LATEST#v}.linux-amd64.tar.gz | \
+  sudo tar --directory /usr/local/bin --extract --gzip --strip-components 1 node_exporter-${LATEST#v}.linux-amd64/node_exporter && \
+  LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/utkuozdemir/nvidia_gpu_exporter/releases/latest | xargs basename) && \
+  curl -fsSL https://github.com/utkuozdemir/nvidia_gpu_exporter/releases/download/$LATEST/nvidia_gpu_exporter_${LATEST#v}_linux_x86_64.tar.gz | \
+  sudo tar --directory /usr/local/bin --extract --gzip nvidia_gpu_exporter && \
+  LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/ncabatoff/process-exporter/releases/latest | xargs basename) && \
+  curl -fsSL https://github.com/ncabatoff/process-exporter/releases/download/$LATEST/process-exporter-${LATEST#v}.linux-amd64.tar.gz | \
+  sudo tar --directory /usr/local/bin --extract --gzip --strip-components 1 process-exporter-${LATEST#v}.linux-amd64/process-exporter && \
+  LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/prometheus/prometheus/releases/latest | xargs basename) && \
+  curl -fsSL https://github.com/prometheus/prometheus/releases/download/$LATEST/prometheus-${LATEST#v}.linux-amd64.tar.gz | \
+  sudo tar --directory /usr/local/bin --extract --gzip --strip-components 1 prometheus-${LATEST#v}.linux-amd64/prometheus prometheus-${LATEST#v}.linux-amd64/promtool
+
 # Install musikcube
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/clangen/musikcube/releases/latest | xargs basename) && \
   aria2c -o musikcube.deb https://github.com/clangen/musikcube/releases/download/${LATEST}/musikcube_${LATEST}_linux_x86_64.deb && \
