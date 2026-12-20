@@ -289,6 +289,7 @@ RUN sudo nala update && \
   xauth \
   xautolock \
   xclip \
+  xcvt \
   xdg-user-dirs \
   xdotool \
   xinit \
