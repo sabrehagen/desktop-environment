@@ -246,14 +246,12 @@ RUN sudo nala update && \
   pavucontrol-qt \
   pciutils \
   perl \
-  pipx \
   pkg-config \
   psmisc \
   pulseaudio-utils \
   pulsemixer \
   python3 \
   python3-libtmux \
-  python3-pip \
   python3-xlib \
   ranger \
   redshift \
@@ -565,7 +563,7 @@ RUN sudo nala update && \
 
 # Install i3 extras
 RUN sudo nala update && \
-  sudo nala install python3-dev python3-i3ipc && \
+  sudo nala install python3-i3ipc && \
   uv tool install i3-resurrect && \
   uv tool install i3altlayout && \
   uv tool install git+https://github.com/sabrehagen/i3-workspace-names-daemon
@@ -814,10 +812,6 @@ RUN URL=$(curl -fsSL https://api.github.com/repos/gz83/thorium/releases?per_page
 # Install timeago
 RUN sudo aria2c -d /usr/local/bin -o timeago https://raw.githubusercontent.com/sabrehagen/timeago/master/timeago && \
   sudo chmod +x /usr/local/bin/timeago
-
-# Install tldr
-RUN uv tool install tldr && \
-  uv tool run tldr --update
 
 # Install tmpmail
 RUN sudo aria2c -d /usr/local/bin -o tmpmail https://raw.githubusercontent.com/sdushantha/tmpmail/master/tmpmail && \
