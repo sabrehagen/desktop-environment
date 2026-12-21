@@ -378,6 +378,20 @@ RUN curl -fsSL https://downloads.cursor.com/keys/anysphere.asc | gpg --dearmor |
 # Install wal chrome extension
 RUN git clone --depth 100 https://github.com/sabrehagen/wal-chrome-extension $DESKTOP_ENVIRONMENT_SOURCE_WAL_CHROME_EXTENSION
 
+# Install davinci-resolve
+RUN sudo curl -fsSL -o /usr/local/bin/resolvestudio-patcher https://github.com/Z1xus/resolvestudio-patcher/releases/latest/download/resolvestudio-patcher-linux-x86_64 && \
+  sudo chmod +x /usr/local/bin/resolvestudio-patcher && \
+  DOWNLOAD_ID=$(curl -fsSL https://www.blackmagicdesign.com/api/support/us/downloads.json | jq -r '.downloads[] | select(.urls.Linux != null) | .urls.Linux[] | select(.downloadTitle == "DaVinci Resolve Studio 21.2.2") | .downloadId' | head -1) && \
+  DOWNLOAD_URL=$(curl -fsSL -A "Mozilla/5.0" -X POST -H "Content-Type: application/json" -d "{\"id\":\"$DOWNLOAD_ID\",\"country\":\"au\"}" "https://www.blackmagicdesign.com/api/register/us/download/$DOWNLOAD_ID") && \
+  aria2c -o davinci-resolve.zip "$DOWNLOAD_URL" && \
+  unzip davinci-resolve.zip && \
+  chmod +x DaVinci_Resolve_Studio_21.2.2_Linux.run && \
+  ./DaVinci_Resolve_Studio_21.2.2_Linux.run --appimage-extract >/dev/null 2>&1 && \
+  (cd squashfs-root && sudo env -u DISPLAY SKIP_PACKAGE_CHECK=1 ./AppRun -i -a -y) && \
+  rm -rf davinci-resolve.zip squashfs-root DaVinci_Resolve_Studio_21.2.2_Linux.run Linux_Installation_Instructions.html && \
+  sudo resolvestudio-patcher patch /opt/resolve && \
+  sudo ln -sf /opt/resolve/bin/resolve /usr/local/bin/resolve
+
 # Install discord
 RUN aria2c --header='User-Agent: Mozilla/5.0' --header='Referer: https://discord.com/' -o discord.deb 'https://discord.com/api/download?platform=linux&format=deb' && \
   sudo nala install ./discord.deb && \
