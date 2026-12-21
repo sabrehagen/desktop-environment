@@ -18,7 +18,6 @@ ARG DESKTOP_ENVIRONMENT_SOURCE_I3BLOCKS
 ARG DESKTOP_ENVIRONMENT_SOURCE_I3LOCK
 ARG DESKTOP_ENVIRONMENT_SOURCE_JUMP
 ARG DESKTOP_ENVIRONMENT_SOURCE_NCMPCPP
-ARG DESKTOP_ENVIRONMENT_SOURCE_NOVNC
 ARG DESKTOP_ENVIRONMENT_SOURCE_PCMANFM
 ARG DESKTOP_ENVIRONMENT_SOURCE_PICOM
 ARG DESKTOP_ENVIRONMENT_SOURCE_PYWAL
@@ -53,7 +52,6 @@ ENV DESKTOP_ENVIRONMENT_SOURCE_I3BLOCKS=$DESKTOP_ENVIRONMENT_SOURCE_I3BLOCKS
 ENV DESKTOP_ENVIRONMENT_SOURCE_I3LOCK=$DESKTOP_ENVIRONMENT_SOURCE_I3LOCK
 ENV DESKTOP_ENVIRONMENT_SOURCE_JUMP=$DESKTOP_ENVIRONMENT_SOURCE_JUMP
 ENV DESKTOP_ENVIRONMENT_SOURCE_NCMPCPP=$DESKTOP_ENVIRONMENT_SOURCE_NCMPCPP
-ENV DESKTOP_ENVIRONMENT_SOURCE_NOVNC=$DESKTOP_ENVIRONMENT_SOURCE_NOVNC
 ENV DESKTOP_ENVIRONMENT_SOURCE_PCMANFM=$DESKTOP_ENVIRONMENT_SOURCE_PCMANFM
 ENV DESKTOP_ENVIRONMENT_SOURCE_PICOM=$DESKTOP_ENVIRONMENT_SOURCE_PICOM
 ENV DESKTOP_ENVIRONMENT_SOURCE_PYWAL=$DESKTOP_ENVIRONMENT_SOURCE_PYWAL
@@ -268,8 +266,6 @@ RUN sudo nala update && \
   sudo \
   sxiv \
   tig \
-  tigervnc-scraping-server \
-  tigervnc-standalone-server \
   tini \
   transmission-cli \
   transmission-common \
@@ -628,10 +624,6 @@ RUN curl -fsSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc | sudo tee /etc/ap
   sudo nala update && \
   sudo nala install ngrok
 
-# Install novnc
-RUN git clone --depth 100 https://github.com/cloud-computer/noVNC.git $DESKTOP_ENVIRONMENT_SOURCE_NOVNC && \
-  git clone --depth 100 https://github.com/novnc/websockify $DESKTOP_ENVIRONMENT_SOURCE_NOVNC/utils/websockify
-
 ARG NVIDIA_DRIVER_VERSION
 # Install nvidia driver
 RUN sudo nala update && \
@@ -749,6 +741,12 @@ RUN aria2c --out rclone.deb https://downloads.rclone.org/rclone-current-linux-am
 RUN aria2c --out screenpipe.deb https://github.com/sabrehagen/screenpipe/releases/latest/download/screenpipe_amd64.deb && \
   sudo nala install ./screenpipe.deb && \
   rm screenpipe.deb
+
+# Install selkies
+RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/selkies-project/selkies/releases/latest | xargs basename) && \
+  aria2c --out selkies.deb https://github.com/selkies-project/selkies/releases/download/${LATEST}/selkies-${LATEST}-amd64.deb && \
+  sudo nala install ./selkies.deb && \
+  rm selkies.deb
 
 # Install shfmt
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/mvdan/sh/releases/latest | xargs basename) && \
