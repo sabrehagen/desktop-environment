@@ -379,7 +379,6 @@ RUN curl -fsSL https://downloads.cursor.com/keys/anysphere.asc | gpg --dearmor |
 RUN git clone --depth 100 https://github.com/sabrehagen/wal-chrome-extension $DESKTOP_ENVIRONMENT_SOURCE_WAL_CHROME_EXTENSION
 
 # Install davinci-resolve
-# 16GB is too big for the image so install on the host
 # RUN sudo curl -fsSL -o /usr/local/bin/resolvestudio-patcher https://github.com/Z1xus/resolvestudio-patcher/releases/latest/download/resolvestudio-patcher-linux-x86_64 && \
 #   sudo chmod +x /usr/local/bin/resolvestudio-patcher && \
 #   DOWNLOAD_ID=$(curl -fsSL https://www.blackmagicdesign.com/api/support/us/downloads.json | jq --raw-output 'first(.downloads[].urls.Linux[]? | select(.product == "davinci-resolve-studio") | .downloadId)') && \
@@ -394,7 +393,6 @@ RUN git clone --depth 100 https://github.com/sabrehagen/wal-chrome-extension $DE
 #   rm -rf squashfs-root && \
 #   sudo resolvestudio-patcher patch /opt/resolve && \
 #   sudo ln -s /opt/resolve/bin/resolve /usr/local/bin/resolve
-# RUN exit 123
 
 # Install discord
 RUN aria2c --header='User-Agent: Mozilla/5.0' --header='Referer: https://discord.com/' -o discord.deb 'https://discord.com/api/download?platform=linux&format=deb' && \
