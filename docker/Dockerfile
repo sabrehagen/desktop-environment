@@ -310,9 +310,9 @@ RUN echo 'Building from apps onwards...'
 RUN curl -fsSL -o rustup.sh https://sh.rustup.rs && \
   sh rustup.sh --default-toolchain nightly --no-modify-path --profile minimal --yes && \
   rm rustup.sh && \
-  sudo ln --symbolic $HOME/.cargo/bin/cargo /usr/local/bin && \
-  sudo ln --symbolic $HOME/.cargo/bin/rustc /usr/local/bin && \
-  sudo ln --symbolic $HOME/.cargo/bin/rustup /usr/local/bin
+  sudo ln -s $HOME/.cargo/bin/cargo /usr/local/bin && \
+  sudo ln -s $HOME/.cargo/bin/rustc /usr/local/bin && \
+  sudo ln -s $HOME/.cargo/bin/rustup /usr/local/bin
 
 # Install uv
 RUN curl -fsSL https://astral.sh/uv/install.sh | sudo env UV_UNMANAGED_INSTALL=/usr/local/bin sh
@@ -381,16 +381,19 @@ RUN git clone --depth 100 https://github.com/sabrehagen/wal-chrome-extension $DE
 # Install davinci-resolve
 RUN sudo curl -fsSL -o /usr/local/bin/resolvestudio-patcher https://github.com/Z1xus/resolvestudio-patcher/releases/latest/download/resolvestudio-patcher-linux-x86_64 && \
   sudo chmod +x /usr/local/bin/resolvestudio-patcher && \
-  DOWNLOAD_ID=$(curl -fsSL https://www.blackmagicdesign.com/api/support/us/downloads.json | jq -r '.downloads[] | select(.urls.Linux != null) | .urls.Linux[] | select(.downloadTitle == "DaVinci Resolve Studio 21.2.2") | .downloadId' | head -1) && \
-  DOWNLOAD_URL=$(curl -fsSL -A "Mozilla/5.0" -X POST -H "Content-Type: application/json" -d "{\"id\":\"$DOWNLOAD_ID\",\"country\":\"au\"}" "https://www.blackmagicdesign.com/api/register/us/download/$DOWNLOAD_ID") && \
-  aria2c -o davinci-resolve.zip "$DOWNLOAD_URL" && \
+  DOWNLOAD_ID=$(curl -fsSL https://www.blackmagicdesign.com/api/support/us/downloads.json | jq --raw-output 'first(.downloads[].urls.Linux[]? | select(.product == "davinci-resolve-studio") | .downloadId)') && \
+  DOWNLOAD_URL=$(curl -fsSL -A Mozilla/5.0 -X POST -H 'Content-Type: application/json' -d '{"id":"'$DOWNLOAD_ID'","country":"au"}' https://www.blackmagicdesign.com/api/register/us/download/$DOWNLOAD_ID) && \
+  aria2c -o davinci-resolve.zip $DOWNLOAD_URL && \
   unzip davinci-resolve.zip && \
-  chmod +x DaVinci_Resolve_Studio_21.2.2_Linux.run && \
-  ./DaVinci_Resolve_Studio_21.2.2_Linux.run --appimage-extract >/dev/null 2>&1 && \
-  (cd squashfs-root && sudo env -u DISPLAY SKIP_PACKAGE_CHECK=1 ./AppRun -i -a -y) && \
-  rm -rf davinci-resolve.zip squashfs-root DaVinci_Resolve_Studio_21.2.2_Linux.run Linux_Installation_Instructions.html && \
+  rm davinci-resolve.zip Linux_Installation_Instructions.html && \
+  chmod +x DaVinci_Resolve_Studio_*_Linux.run && \
+  ./DaVinci_Resolve_Studio_*_Linux.run --appimage-extract >/dev/null && \
+  rm DaVinci_Resolve_Studio_*_Linux.run && \
+  (cd squashfs-root && sudo env SKIP_PACKAGE_CHECK=1 ./AppRun -i -a -y) && \
+  rm -rf squashfs-root && \
   sudo resolvestudio-patcher patch /opt/resolve && \
-  sudo ln -sf /opt/resolve/bin/resolve /usr/local/bin/resolve
+  sudo ln -s /opt/resolve/bin/resolve /usr/local/bin/resolve
+RUN exit 123
 
 # Install discord
 RUN aria2c --header='User-Agent: Mozilla/5.0' --header='Referer: https://discord.com/' -o discord.deb 'https://discord.com/api/download?platform=linux&format=deb' && \
@@ -738,13 +741,13 @@ RUN sudo nala update && \
   sudo make install
 
 # Install quill
-RUN aria2c --out quill-bundle.tar.gz https://github.com/sabrehagen/quill/releases/latest/download/quill-linux-x86_64-bundle.tar.gz && \
+RUN aria2c -o quill-bundle.tar.gz https://github.com/sabrehagen/quill/releases/latest/download/quill-linux-x86_64-bundle.tar.gz && \
   tar --extract --file quill-bundle.tar.gz --gzip && \
   sudo quill-linux-x86_64/install.sh /usr/local && \
   rm -rf quill-bundle.tar.gz quill-linux-x86_64
 
 # Install rclone
-RUN aria2c --out rclone.deb https://downloads.rclone.org/rclone-current-linux-amd64.deb && \
+RUN aria2c -o rclone.deb https://downloads.rclone.org/rclone-current-linux-amd64.deb && \
   sudo nala install ./rclone.deb fuse3 && \
   rm rclone.deb && \
   echo 'user_allow_other' | sudo tee --append /etc/fuse.conf >/dev/null && \
@@ -752,13 +755,13 @@ RUN aria2c --out rclone.deb https://downloads.rclone.org/rclone-current-linux-am
   sudo chown root:root /etc/fuse.conf
 
 # Install screenpipe
-RUN aria2c --out screenpipe.deb https://github.com/sabrehagen/screenpipe/releases/latest/download/screenpipe_amd64.deb && \
+RUN aria2c -o screenpipe.deb https://github.com/sabrehagen/screenpipe/releases/latest/download/screenpipe_amd64.deb && \
   sudo nala install ./screenpipe.deb && \
   rm screenpipe.deb
 
 # Install selkies
 RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/selkies-project/selkies/releases/latest | xargs basename) && \
-  aria2c --out selkies.deb https://github.com/selkies-project/selkies/releases/download/${LATEST}/selkies-${LATEST}-amd64.deb && \
+  aria2c -o selkies.deb https://github.com/selkies-project/selkies/releases/download/${LATEST}/selkies-${LATEST}-amd64.deb && \
   sudo nala install ./selkies.deb && \
   rm selkies.deb
 
@@ -864,7 +867,7 @@ RUN sudo nala update && \
 
 # Install vikunja
 RUN LATEST=$(curl --fail --head --location --output /dev/null --show-error --silent --write-out '%{url_effective}' https://github.com/go-vikunja/vikunja/releases/latest | xargs basename) && \
-  aria2c --out vikunja.zip https://github.com/go-vikunja/vikunja/releases/download/$LATEST/vikunja-$LATEST-linux-amd64-full.zip && \
+  aria2c -o vikunja.zip https://github.com/go-vikunja/vikunja/releases/download/$LATEST/vikunja-$LATEST-linux-amd64-full.zip && \
   unzip vikunja.zip vikunja-$LATEST-linux-amd64 && \
   sudo install --mode 755 vikunja-$LATEST-linux-amd64 /usr/local/bin/vikunja && \
   rm -rf vikunja.zip vikunja-$LATEST-linux-amd64
@@ -887,7 +890,7 @@ RUN git clone --depth 100 https://github.com/spieglt/whatfiles $DESKTOP_ENVIRONM
   sudo make install
 
 # Install whatrust
-RUN aria2c --out whatrust.deb https://github.com/sabrehagen/whatRust/releases/download/deb-latest/whatRust_amd64.deb && \
+RUN aria2c -o whatrust.deb https://github.com/sabrehagen/whatRust/releases/download/deb-latest/whatRust_amd64.deb && \
   sudo nala install ./whatrust.deb && \
   rm whatrust.deb
 

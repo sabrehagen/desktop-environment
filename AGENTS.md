@@ -39,7 +39,7 @@ Never write a state file when the state can be inferred on demand from the runni
 
 - Always use `$HOME`, never `~`, in scripts and config files.
 - Always use `jq` for JSON parsing in shell scripts, never `python3` or `python`.
-- Use long-form flags (`--interactive`, `--recursive`, `--force`) instead of single-letter flags (`-i`, `-r`, `-f`). Exceptions: always use `rm -rf`, `mkdir -p`, and short flags for `curl`.
+- Use long-form flags (`--interactive`, `--recursive`, `--force`) instead of single-letter flags (`-i`, `-r`, `-f`). Exceptions: always use `rm -rf`, `mkdir -p`, `aria2c -o`, and short flags for `curl` and `ln`.
 - Pass arguments to long-form flags with space (`--flag value`), not equals (`--flag=value`). Known exceptions — optional-argument flags that silently break with space: `git diff --color=always`, `grep --color=auto`, `ls --color=auto`.
 - Maintain alphabetical order in ordered lists (program arguments, Dockerfile package installs, aliases, startup order, config options). Do not reorder existing unsorted lists unless asked; insert new entries alphabetically relative to neighbours.
 - Avoid quotes where possible; prefer single quotes over double quotes when required.
