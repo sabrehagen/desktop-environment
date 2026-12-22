@@ -7,12 +7,6 @@ docker network prune --force
 for BUILDER in $(docker buildx ls --format json | jq --raw-output 'select(.Nodes | any(.Status == "running")) | .Name'); do
   HISTORY=$(docker buildx history ls --builder $BUILDER --format json | jq --slurp .)
 
-  # Skip builders with an active build
-  if echo "$HISTORY" | jq --exit-status 'any(.[]; .status == "Running")' >/dev/null; then
-    echo Skipping $BUILDER builder with active build
-    continue
-  fi
-
   LATEST_LAYER=$(docker buildx du --builder $BUILDER --format json | jq --raw-output --slurp '
     map(select(.Type == "regular") | .CreatedAt | sub("(\\.[0-9]+)? \\+0000 UTC$"; "Z") | sub(" "; "T")) | max // empty
   ')
@@ -22,6 +16,7 @@ for BUILDER in $(docker buildx ls --format json | jq --raw-output 'select(.Nodes
     first(
       .[] | select(
         .status == "Completed" or
+        .status == "Running" or
         .cached_steps > 0 or
         ($latest != "" and (.created_at | sub("\\.[0-9]+Z$"; "Z")) <= $latest)
       )
