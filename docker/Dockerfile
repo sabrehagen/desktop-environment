@@ -2,6 +2,7 @@ FROM ubuntu:24.04
 
 ARG DESKTOP_ENVIRONMENT_GITHUB_USER
 ARG DESKTOP_ENVIRONMENT_SOURCE_HOME
+ARG DESKTOP_ENVIRONMENT_SOURCE_ARBTT
 ARG DESKTOP_ENVIRONMENT_SOURCE_CBONSAI
 ARG DESKTOP_ENVIRONMENT_SOURCE_DESKTOP_ENVIRONMENT
 ARG DESKTOP_ENVIRONMENT_SOURCE_DMENU
@@ -36,6 +37,7 @@ ARG DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP
 ARG DESKTOP_ENVIRONMENT_USER
 
 ENV DESKTOP_ENVIRONMENT_SOURCE_HOME=$DESKTOP_ENVIRONMENT_SOURCE_HOME
+ENV DESKTOP_ENVIRONMENT_SOURCE_ARBTT=$DESKTOP_ENVIRONMENT_SOURCE_ARBTT
 ENV DESKTOP_ENVIRONMENT_SOURCE_CBONSAI=$DESKTOP_ENVIRONMENT_SOURCE_CBONSAI
 ENV DESKTOP_ENVIRONMENT_SOURCE_DESKTOP_ENVIRONMENT=$DESKTOP_ENVIRONMENT_SOURCE_DESKTOP_ENVIRONMENT
 ENV DESKTOP_ENVIRONMENT_SOURCE_DMENU=$DESKTOP_ENVIRONMENT_SOURCE_DMENU
@@ -325,6 +327,18 @@ RUN curl -fsSL https://github.com/ayosec/alacritty/releases/latest/download/alac
 # Install antigravity
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
 
+# Install arbtt
+RUN sudo nala update && \
+  sudo nala install ghc libxss-dev && \
+  CABAL=$(curl -fsSL https://downloads.haskell.org/~cabal/ | grep --extended-regexp --only-matching 'cabal-install-[0-9.]+' | sort --version-sort | tail --lines 1) && \
+  curl -fsSL https://downloads.haskell.org/~cabal/$CABAL/$CABAL-x86_64-linux-unknown.tar.xz | sudo tar --directory /usr/local/bin --extract --file - --xz cabal && \
+  git clone --depth 100 https://github.com/nomeata/arbtt $DESKTOP_ENVIRONMENT_SOURCE_ARBTT && \
+  cd $DESKTOP_ENVIRONMENT_SOURCE_ARBTT && \
+  cabal update && \
+  cabal install --constraint 'transformers >= 0.6' --install-method copy --installdir /tmp/arbtt && \
+  sudo install --strip /tmp/arbtt/* /usr/local/bin && \
+  rm -rf /tmp/arbtt dist-newstyle $HOME/.cache/cabal $HOME/.config/cabal $HOME/.local/state/cabal
+
 # Install arc
 RUN git clone --depth 100 https://github.com/jm33-m0/arc && \
   sudo go build -C arc/v2/cmd/arc -o /usr/local/bin/arc && \
@@ -435,9 +449,7 @@ RUN LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/d
   rm dra.deb
 
 # Install dunst
-RUN sudo nala update && \
-  sudo nala install libxss-dev && \
-  git clone --depth 100 https://github.com/sabrehagen/dunst $DESKTOP_ENVIRONMENT_SOURCE_DUNST && \
+RUN git clone --depth 100 https://github.com/sabrehagen/dunst $DESKTOP_ENVIRONMENT_SOURCE_DUNST && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_DUNST && \
   make DUNSTIFY=0 WAYLAND=0 -j$(nproc) all && \
   sudo make DUNSTIFY=0 WAYLAND=0 install
