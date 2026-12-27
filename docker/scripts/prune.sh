@@ -5,30 +5,25 @@ docker network prune --force
 
 # Prune buildx caches while preserving the most recent build
 for BUILDER in $(docker buildx ls --format json | jq --raw-output 'select(.Nodes | any(.Status == "running")) | .Name'); do
-  HISTORY=$(docker buildx history ls --builder $BUILDER --format json | jq --slurp .)
-
-  LATEST_LAYER=$(docker buildx du --builder $BUILDER --format json | jq --raw-output --slurp '
-    map(select(.Type == "regular") | .CreatedAt | sub("(\\.[0-9]+)? \\+0000 UTC$"; "Z") | sub(" "; "T")) | max // empty
-  ')
-
-  # Find seconds since the most recent build that produced or reused layers
-  UNTIL=$(echo "$HISTORY" | jq --arg latest "$LATEST_LAYER" --raw-output '
-    first(
-      .[] | select(
-        .status == "Completed" or
-        .status == "Running" or
-        .cached_steps > 0 or
-        ($latest != "" and (.created_at | sub("\\.[0-9]+Z$"; "Z")) <= $latest)
-      )
-    ) |
-    (now | floor) - (.created_at | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 5
+  # Preserve the active build's latest committed layer, or the most recent build leaf when idle
+  KEEP_ID=$(docker buildx du --builder $BUILDER --format json | jq --raw-output --slurp '
+    map(select(.Reclaimable or (.Mutable | not))) as $committed |
+    ([$committed[] | (.Parents // [])[]] | unique) as $parents |
+    [$committed[] | select(.Type == "regular" and ((.Parents // []) | length > 0))] as $layers |
+    [$layers[] | select(.Reclaimable | not)]
+    | if length > 0 then
+        max_by(.CreatedAt).ID
+      else
+        [$layers[] | select(.ID as $id | ($parents | index($id)) == null)]
+        | max_by(.CreatedAt).ID // empty
+      end
   ')
 
   echo Pruning $BUILDER builder...
-  if test ${UNTIL:+x}; then
+  if test ${KEEP_ID:+x}; then
     docker buildx prune \
       --builder $BUILDER \
-      --filter until=${UNTIL}s \
+      --filter id!=$KEEP_ID \
       --force
   else
     docker buildx prune \
