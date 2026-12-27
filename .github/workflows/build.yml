@@ -61,10 +61,12 @@ jobs:
         run: .github/scripts/parse-build-timings.sh /tmp/build.log docker/Dockerfile > /tmp/build-timings.tsv
 
       - name: Record push start
+        if: needs.select-runner.outputs.runner != 'self-hosted'
         run: echo "TIME_PUSH_START=$(date +%s)" >> $GITHUB_ENV
 
       - name: Push to GitHub Container Registry
         id: push
+        if: needs.select-runner.outputs.runner != 'self-hosted'
         env:
           DESKTOP_ENVIRONMENT_CONTAINER_TAG: latest
           DESKTOP_ENVIRONMENT_GITHUB_USER: ${{ env.REPOSITORY_OWNER }}
@@ -73,7 +75,7 @@ jobs:
         run: ./docker/scripts/push.sh
 
       - name: Record push end
-        if: always()
+        if: always() && needs.select-runner.outputs.runner != 'self-hosted'
         run: echo "TIME_PUSH_END=$(date +%s)" >> $GITHUB_ENV
 
       - name: Run desktop environment tests
