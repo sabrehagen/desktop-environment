@@ -25,7 +25,6 @@ ARG DESKTOP_ENVIRONMENT_SOURCE_PYWAL
 ARG DESKTOP_ENVIRONMENT_SOURCE_QJACKCTL
 ARG DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH
 ARG DESKTOP_ENVIRONMENT_SOURCE_QT5CT
-ARG DESKTOP_ENVIRONMENT_SOURCE_T3CODE
 ARG DESKTOP_ENVIRONMENT_SOURCE_TMUX
 ARG DESKTOP_ENVIRONMENT_SOURCE_VCSH
 ARG DESKTOP_ENVIRONMENT_SOURCE_VSCODE_WAL
@@ -60,7 +59,6 @@ ENV DESKTOP_ENVIRONMENT_SOURCE_PYWAL=$DESKTOP_ENVIRONMENT_SOURCE_PYWAL
 ENV DESKTOP_ENVIRONMENT_SOURCE_QJACKCTL=$DESKTOP_ENVIRONMENT_SOURCE_QJACKCTL
 ENV DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH=$DESKTOP_ENVIRONMENT_SOURCE_QPWGRAPH
 ENV DESKTOP_ENVIRONMENT_SOURCE_QT5CT=$DESKTOP_ENVIRONMENT_SOURCE_QT5CT
-ENV DESKTOP_ENVIRONMENT_SOURCE_T3CODE=$DESKTOP_ENVIRONMENT_SOURCE_T3CODE
 ENV DESKTOP_ENVIRONMENT_SOURCE_TMUX=$DESKTOP_ENVIRONMENT_SOURCE_TMUX
 ENV DESKTOP_ENVIRONMENT_SOURCE_VCSH=$DESKTOP_ENVIRONMENT_SOURCE_VCSH
 ENV DESKTOP_ENVIRONMENT_SOURCE_VSCODE_WAL=$DESKTOP_ENVIRONMENT_SOURCE_VSCODE_WAL
@@ -800,15 +798,11 @@ RUN curl -fsSL https://packagecloud.io/ookla/speedtest-cli/gpgkey | sudo gpg --d
   sudo nala install speedtest
 
 # Install t3code
-RUN sudo nala update && \
-  sudo nala install imagemagick && \
-  npm install --global pnpm && \
-  git clone --depth 100 https://github.com/sabrehagen/t3code $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
-  cd $DESKTOP_ENVIRONMENT_SOURCE_T3CODE && \
-  pnpm install && \
-  T3CODE_DESKTOP_TARGET=deb npx vp run dist:desktop:artifact && \
-  sudo nala install ./release/*.deb && \
-  sudo sed -i 's/ %U/ --no-sandbox %U/' /usr/share/applications/t3code.desktop
+RUN URL=$(curl -fsSL https://api.github.com/repos/sabrehagen/t3code/releases | jq --raw-output 'first(.[].assets[] | select(.name | endswith("-amd64.deb")) | .browser_download_url)') && \
+  aria2c -o t3code.deb $URL && \
+  sudo nala install ./t3code.deb && \
+  sudo sed --in-place 's/ %U/ --no-sandbox %U/' /usr/share/applications/t3code.desktop && \
+  rm t3code.deb
 
 # Install t3code-wal
 RUN sudo aria2c -d /usr/local/bin -o t3code-wal https://raw.githubusercontent.com/sabrehagen/t3code-wal/main/t3code-wal && \
