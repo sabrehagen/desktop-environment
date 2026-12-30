@@ -916,7 +916,7 @@ RUN cargo install xcolor
 # Install xwinwrap
 RUN sudo nala update && \
   sudo nala install libx11-dev libxext-dev libxrender-dev x11proto-xext-dev xorg-dev && \
-  git clone --depth 100 https://github.com/sabrehagen/xwinwrap.git $DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP && \
+  git clone --depth 100 https://github.com/sabrehagen/xwinwrap $DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP && \
   cd $DESKTOP_ENVIRONMENT_SOURCE_XWINWRAP && \
   make -j$(nproc) && \
   sudo make install
